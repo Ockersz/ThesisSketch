@@ -1,5 +1,5 @@
 import React, { useRef } from "react";
-import { AlertCircle, ExternalLink, Plus, RotateCcw, Save } from "lucide-react";
+import { AlertCircle, Boxes, ExternalLink, Plus, RotateCcw, Save } from "lucide-react";
 import { getMermaidDocsUrl } from "../utils/exportDiagram";
 
 interface EditorPaneProps {
@@ -9,6 +9,7 @@ interface EditorPaneProps {
   onResetToTemplate: () => void;
   onSaveLocal: () => void;
   justSaved: boolean;
+  onOpenIcons: () => void;
 }
 
 const SNIPPETS = [
@@ -30,6 +31,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   onResetToTemplate,
   onSaveLocal,
   justSaved,
+  onOpenIcons,
 }) => {
   const gutterRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -82,6 +84,15 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
               {s.label}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={onOpenIcons}
+            title="Insert AWS, GCP, Database, or SaaS icon"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white hover:bg-stone-100 text-stone-800 text-xs font-medium border border-stone-200 transition"
+          >
+            <Boxes className="w-3 h-3 text-stone-600" />
+            <span>Icons</span>
+          </button>
         </div>
 
         <div className="flex items-center gap-1.5">

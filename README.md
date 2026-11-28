@@ -17,7 +17,8 @@ Live demo: https://ockersz.github.io/ThesisSketch/
 
 ## What It Does
 
-- **28 starter templates**: Covers Proposal & Planning, System Architecture, AI & Machine Learning, UML & Database Schemas, and Testing & Evaluation.
+- **31 starter templates**: Covers Proposal & Planning, System Architecture (including AWS/GCP/SaaS icon architectures), AI & Machine Learning, UML & Database Schemas, and Testing & Evaluation.
+- **Bundled AWS, GCP, DevOps & SaaS icon pack**: Includes 43 offline SVG logos (Amazon S3, CloudFront, ECS, RDS, SQS, Google Cloud, Kubernetes, Docker, PostgreSQL, Redis, Jira, GitLab, OpenAI, Stripe, Slack, and more) with a searchable **Icons** picker for `architecture-beta` diagrams.
 - **Direct clipboard PNG copy**: Click **Copy PNG** (`Ctrl/Cmd + Shift + C`) to copy a 200, 300, or 400 DPI PNG and paste it directly into Microsoft Word or Google Docs.
 - **4 academic themes & font switching**: Includes **Academic Blue**, **IEEE Print** (black and white for bound reports), **Teal & Slate**, and **Viva Slides**, with Sans, Serif (Times New Roman), and Monospace fonts.
 - **Vector SVG & LaTeX output**: Download clean `.svg` files or generate ready-to-paste `\begin{figure}` blocks with editable captions and labels.
@@ -32,17 +33,17 @@ Live demo: https://ockersz.github.io/ThesisSketch/
 | :---: | :---: |
 | ![Studio Workspace](docs/screenshots/studio-main.png) | ![Guided Walkthrough](docs/screenshots/onboarding-tour.png) |
 
-| 28 Starter Templates | IEEE Print Theme (ER Diagram) |
+| 31 Starter Templates | Cloud Architecture (AWS / GCP / SaaS Icons) |
 | :---: | :---: |
-| ![Template Gallery](docs/screenshots/template-gallery.png) | ![IEEE Print Theme](docs/screenshots/ieee-print-theme.png) |
+| ![Template Gallery](docs/screenshots/template-gallery.png) | ![Cloud Architecture](docs/screenshots/cloud-architecture.png) |
 
-| LaTeX Figure Snippet Generator |
-| :---: |
-| ![LaTeX Export](docs/screenshots/latex-export.png) |
+| IEEE Print Theme (ER Diagram) | LaTeX Figure Snippet Generator |
+| :---: | :---: |
+| ![IEEE Print Theme](docs/screenshots/ieee-print-theme.png) | ![LaTeX Export](docs/screenshots/latex-export.png) |
 
 ---
 
-## Included Templates (28)
+## Included Templates (31)
 
 ### Proposal & Planning (5)
 - Research Methodology Flowchart
@@ -51,7 +52,10 @@ Live demo: https://ockersz.github.io/ThesisSketch/
 - Conceptual Research Framework
 - Iterative Agile FYP Workflow
 
-### System Architecture (7)
+### System Architecture (10)
+- AWS AI Platform (Cloud Icons)
+- Cloud Native Stack (GCP & K8s Icons)
+- DevOps & Team Delivery (SaaS Icons)
 - 3-Tier Web Application Architecture
 - Microservices & API Gateway
 - IoT Edge-to-Cloud Architecture (ESP32)

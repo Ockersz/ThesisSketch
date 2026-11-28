@@ -133,6 +133,73 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
 
   // 2. System Architecture (7)
   {
+    id: "aws-cloud-icons",
+    title: "AWS AI Platform (Cloud Icons)",
+    category: "System Architecture",
+    diagramType: "Architecture",
+    description: "AWS CloudFront, S3, ECS Fargate, RDS, SQS, and external AI/API integrations with official logos.",
+    defaultCaption: "Cloud platform architecture on AWS showing edge CDN, containers, queues, and external AI APIs.",
+    code: `architecture-beta
+  group edge(logos:aws-cloudfront)[Edge & Storage]
+  group vpc(logos:aws)[AWS VPC]
+
+  service cf(logos:aws-cloudfront)[CloudFront] in edge
+  service s3(logos:aws-s3)[Amazon S3] in edge
+  service alb(logos:aws-api-gateway)[API Gateway] in vpc
+  service ecs(logos:aws-ecs)[ECS Fargate] in vpc
+  service rds(logos:aws-rds)[RDS Postgres] in vpc
+  service sqs(logos:aws-sqs)[Amazon SQS] in vpc
+  service ai(logos:openai-icon)[LLM API]
+
+  cf:T -- B:s3
+  cf:R --> L:alb
+  alb:R --> L:ecs
+  ecs:B --> T:rds
+  ecs:R --> L:sqs
+  sqs:R --> L:ai`,
+  },
+  {
+    id: "cloud-native-icons",
+    title: "Cloud Native Stack (GCP & K8s Icons)",
+    category: "System Architecture",
+    diagramType: "Architecture",
+    description: "Cloudflare edge, Kubernetes cluster, PostgreSQL, Redis cache, and Kafka streaming.",
+    defaultCaption: "Cloud-native architecture combining edge routing, Kubernetes workloads, and managed data stores.",
+    code: `architecture-beta
+  group edge(logos:cloudflare-icon)[Edge]
+  group gcp(logos:google-cloud)[Google Cloud]
+
+  service cdn(logos:cloudflare-icon)[Cloudflare WAF] in edge
+  service k8s(logos:kubernetes)[GKE Cluster] in gcp
+  service pg(logos:postgresql)[PostgreSQL] in gcp
+  service red(logos:redis)[Redis Cache] in gcp
+  service kaf(logos:kafka-icon)[Kafka Bus] in gcp
+
+  cdn:R --> L:k8s
+  k8s:B --> T:pg
+  k8s:R --> L:red
+  k8s:T --> L:kaf`,
+  },
+  {
+    id: "devops-delivery-icons",
+    title: "DevOps & Team Delivery (SaaS Icons)",
+    category: "System Architecture",
+    diagramType: "Architecture",
+    description: "Issue tracking with Jira, GitLab CI, Docker builds, AWS deployment, and Slack alerts.",
+    defaultCaption: "Software delivery workflow integrating issue tracking, CI/CD, container builds, and notifications.",
+    code: `architecture-beta
+  service jira(logos:jira)[Jira Issues]
+  service git(logos:gitlab)[GitLab CI]
+  service doc(logos:docker-icon)[Docker Build]
+  service aws(logos:aws)[AWS Production]
+  service slack(logos:slack-icon)[Slack Alerts]
+
+  jira:R --> L:git
+  git:R --> L:doc
+  doc:R --> L:aws
+  aws:B --> T:slack`,
+  },
+  {
     id: "three-tier-web",
     title: "3-Tier Web Application Architecture",
     category: "System Architecture",

@@ -9,6 +9,8 @@ import { SavedDiagram, SavedDrawer } from "./components/SavedDrawer";
 import { OnboardingTour } from "./components/OnboardingTour";
 import { ShortcutsModal } from "./components/ShortcutsModal";
 import { StarToast } from "./components/StarToast";
+import { IconPickerModal } from "./components/IconPickerModal";
+import { CLOUD_ICON_PACK, CloudIconEntry } from "./data/iconPack";
 import { DIAGRAM_TEMPLATES, DiagramTemplate } from "./data/templates";
 import { ACADEMIC_THEMES, AcademicTheme, FONT_CHOICES, FontChoice } from "./data/themes";
 import {
@@ -23,6 +25,13 @@ import {
 const STORAGE_SAVED_KEY = "thesissketch_saved_v1";
 const STORAGE_TOUR_KEY = "thesissketch_tour_done_v1";
 const STORAGE_STAR_KEY = "thesissketch_star_prompted_v1";
+
+mermaid.registerIconPacks([
+  {
+    name: "logos",
+    icons: CLOUD_ICON_PACK as never,
+  },
+]);
 
 const DEFAULT_TEMPLATE =
   DIAGRAM_TEMPLATES.find((t) => t.id === "three-tier-web") || DIAGRAM_TEMPLATES[0];
@@ -52,6 +61,7 @@ export function App() {
   const [svg, setSvg] = useState<string>("");
   const [renderError, setRenderError] = useState<string | null>(null);
   const [templatesOpen, setTemplatesOpen] = useState<boolean>(false);
+  const [iconsOpen, setIconsOpen] = useState<boolean>(false);
   const [latexOpen, setLatexOpen] = useState<boolean>(false);
   const [savedOpen, setSavedOpen] = useState<boolean>(false);
   const [helpOpen, setHelpOpen] = useState<boolean>(false);
@@ -226,6 +236,17 @@ export function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleCopyPng, handleSaveLocal]);
 
+  const handleInsertIcon = useCallback((icon: CloudIconEntry) => {
+    const slug = icon.id.replace(/[^a-z0-9]/gi, "").slice(0, 10) || "svc";
+    const line = `  service ${slug}_${Math.floor(Math.random() * 90 + 10)}(logos:${icon.id})[${icon.label}]`;
+    setCode((prev) => {
+      if (prev.trimStart().toLowerCase().startsWith("architecture-beta")) {
+        return `${prev.trimEnd()}\n${line}`;
+      }
+      return `architecture-beta\n${line}`;
+    });
+  }, []);
+
   const handleSelectTemplate = (tpl: DiagramTemplate) => {
     setActiveTemplateId(tpl.id);
     setTitle(tpl.title);
@@ -304,6 +325,7 @@ export function App() {
             onResetToTemplate={handleResetToTemplate}
             onSaveLocal={handleSaveLocal}
             justSaved={justSaved}
+            onOpenIcons={() => setIconsOpen(true)}
           />
         </div>
 
@@ -342,6 +364,12 @@ export function App() {
         onClose={() => setTemplatesOpen(false)}
         onSelect={handleSelectTemplate}
         activeTemplateId={activeTemplateId}
+      />
+
+      <IconPickerModal
+        open={iconsOpen}
+        onClose={() => setIconsOpen(false)}
+        onInsertIcon={handleInsertIcon}
       />
 
       <LatexModal

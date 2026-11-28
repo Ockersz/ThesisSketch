@@ -152,6 +152,9 @@ export async function copyPngToClipboard(
 
 export function getMermaidDocsUrl(code: string): string {
   const firstLine = code.trim().split(/\s+/)[0]?.toLowerCase() || "";
+  if (firstLine.startsWith("architecture-beta")) {
+    return "https://mermaid.js.org/syntax/architecture.html";
+  }
   if (firstLine.startsWith("erdiagram")) {
     return "https://mermaid.js.org/syntax/entityRelationshipDiagram.html";
   }
