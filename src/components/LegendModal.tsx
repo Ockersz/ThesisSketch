@@ -1,5 +1,5 @@
 import React from "react";
-import { Plus, Trash2, Wand2, X } from "lucide-react";
+import { Plus, ScanSearch, Trash2, X } from "lucide-react";
 import {
   detectLegendFromCode,
   LegendConfig,
@@ -168,7 +168,7 @@ export const LegendModal: React.FC<LegendModalProps> = ({
               onClick={handleAutoDetect}
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#F7F6F3] hover:bg-stone-200/70 border border-stone-200 text-xs font-medium text-stone-700 transition"
             >
-              <Wand2 className="w-3.5 h-3.5 text-stone-600" />
+              <ScanSearch className="w-3.5 h-3.5 text-stone-600" />
               <span>Auto-detect from diagram</span>
             </button>
           </div>
