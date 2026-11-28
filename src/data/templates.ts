@@ -159,6 +159,38 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
   sqs:R --> L:ai`,
   },
   {
+    id: "aws-ha-flowchart-icons",
+    title: "AWS HA Web Tier (Flowchart + Icons)",
+    category: "System Architecture",
+    diagramType: "Flowchart",
+    description: "Route 53, CloudFront, ALB, dual EC2 instances, RDS, and Redis cache using flowchart icon nodes.",
+    defaultCaption: "High-availability AWS web architecture with load-balanced EC2 instances and RDS persistence.",
+    code: `flowchart LR
+  r53@{ icon: "logos:aws-route53", form: "rounded", label: "Route 53 DNS", pos: "b", h: 48 }
+  cf@{ icon: "logos:aws-cloudfront", form: "rounded", label: "CloudFront CDN", pos: "b", h: 48 }
+
+  subgraph VPC["AWS VPC"]
+    alb@{ icon: "logos:aws-elb", form: "rounded", label: "Application Load Balancer", pos: "b", h: 48 }
+    subgraph AppTier["EC2 App Tier"]
+      ec2_1@{ icon: "logos:aws-ec2", form: "rounded", label: "EC2 Instance 1", pos: "b", h: 48 }
+      ec2_2@{ icon: "logos:aws-ec2", form: "rounded", label: "EC2 Instance 2", pos: "b", h: 48 }
+    end
+    subgraph DataTier["Data Tier"]
+      rds@{ icon: "logos:aws-rds", form: "rounded", label: "RDS PostgreSQL", pos: "b", h: 48 }
+      redis@{ icon: "logos:redis", form: "rounded", label: "Redis Cache", pos: "b", h: 48 }
+    end
+  end
+
+  r53 -->|DNS| cf
+  cf -->|HTTPS| alb
+  alb --> ec2_1
+  alb --> ec2_2
+  ec2_1 -->|SQL| rds
+  ec2_2 -->|SQL| rds
+  ec2_1 -->|Cache| redis
+  ec2_2 -->|Cache| redis`,
+  },
+  {
     id: "cloud-native-icons",
     title: "Cloud Native Stack (GCP & K8s Icons)",
     category: "System Architecture",

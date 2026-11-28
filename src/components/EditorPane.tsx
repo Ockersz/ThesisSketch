@@ -1,5 +1,6 @@
 import React, { useRef } from "react";
 import { AlertCircle, Boxes, ExternalLink, Plus, RotateCcw, Save } from "lucide-react";
+import { ICON_CATALOG } from "../data/iconPack";
 import { getMermaidDocsUrl } from "../utils/exportDiagram";
 
 interface EditorPaneProps {
@@ -87,11 +88,14 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           <button
             type="button"
             onClick={onOpenIcons}
-            title="Insert AWS, GCP, Database, or SaaS icon"
-            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white hover:bg-stone-100 text-stone-800 text-xs font-medium border border-stone-200 transition"
+            title="Insert AWS, GCP, Database, DevOps, or SaaS icon"
+            className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-white hover:bg-stone-100 text-stone-800 text-xs font-medium border border-stone-200 transition"
           >
             <Boxes className="w-3 h-3 text-stone-600" />
             <span>Icons</span>
+            <span className="px-1 py-px rounded bg-[#F3F2EE] text-[10px] text-stone-500 tabular-nums">
+              {ICON_CATALOG.length}
+            </span>
           </button>
         </div>
 

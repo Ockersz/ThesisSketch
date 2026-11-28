@@ -9,7 +9,11 @@ import { SavedDiagram, SavedDrawer } from "./components/SavedDrawer";
 import { OnboardingTour } from "./components/OnboardingTour";
 import { ShortcutsModal } from "./components/ShortcutsModal";
 import { StarToast } from "./components/StarToast";
-import { IconPickerModal } from "./components/IconPickerModal";
+import {
+  FlowchartIconForm,
+  IconInsertMode,
+  IconPickerModal,
+} from "./components/IconPickerModal";
 import { AiPromptModal } from "./components/AiPromptModal";
 import { CLOUD_ICON_PACK, CloudIconEntry } from "./data/iconPack";
 import { DIAGRAM_TEMPLATES, DiagramTemplate } from "./data/templates";
@@ -238,16 +242,37 @@ export function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleCopyPng, handleSaveLocal]);
 
-  const handleInsertIcon = useCallback((icon: CloudIconEntry) => {
-    const slug = icon.id.replace(/[^a-z0-9]/gi, "").slice(0, 10) || "svc";
-    const line = `  service ${slug}_${Math.floor(Math.random() * 90 + 10)}(logos:${icon.id})[${icon.label}]`;
-    setCode((prev) => {
-      if (prev.trimStart().toLowerCase().startsWith("architecture-beta")) {
-        return `${prev.trimEnd()}\n${line}`;
+  const handleInsertIcon = useCallback(
+    (
+      icon: CloudIconEntry,
+      mode: IconInsertMode,
+      form: FlowchartIconForm = "rounded"
+    ) => {
+      const slug = icon.id.replace(/[^a-z0-9]/gi, "").slice(0, 10) || "svc";
+      const suffix = Math.floor(Math.random() * 90 + 10);
+
+      if (mode === "flowchart") {
+        const line = `  ${slug}_${suffix}@{ icon: "logos:${icon.id}", form: "${form}", label: "${icon.label}", pos: "b", h: 48 }`;
+        setCode((prev) => {
+          const lower = prev.trimStart().toLowerCase();
+          if (lower.startsWith("flowchart") || lower.startsWith("graph")) {
+            return `${prev.trimEnd()}\n${line}`;
+          }
+          return `flowchart LR\n${line}`;
+        });
+        return;
       }
-      return `architecture-beta\n${line}`;
-    });
-  }, []);
+
+      const line = `  service ${slug}_${suffix}(logos:${icon.id})[${icon.label}]`;
+      setCode((prev) => {
+        if (prev.trimStart().toLowerCase().startsWith("architecture-beta")) {
+          return `${prev.trimEnd()}\n${line}`;
+        }
+        return `architecture-beta\n${line}`;
+      });
+    },
+    []
+  );
 
   const handleSelectTemplate = (tpl: DiagramTemplate) => {
     setActiveTemplateId(tpl.id);
@@ -371,6 +396,7 @@ export function App() {
 
       <IconPickerModal
         open={iconsOpen}
+        currentCode={code}
         onClose={() => setIconsOpen(false)}
         onInsertIcon={handleInsertIcon}
       />
