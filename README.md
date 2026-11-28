@@ -19,6 +19,7 @@ Live demo: https://ockersz.github.io/ThesisSketch/
 
 - **31 starter templates**: Covers Proposal & Planning, System Architecture (including AWS/GCP/SaaS icon architectures), AI & Machine Learning, UML & Database Schemas, and Testing & Evaluation.
 - **Bundled AWS, GCP, DevOps & SaaS icon pack**: Includes 43 offline SVG logos (Amazon S3, CloudFront, ECS, RDS, SQS, Google Cloud, Kubernetes, Docker, PostgreSQL, Redis, Jira, GitLab, OpenAI, Stripe, Slack, and more) with a searchable **Icons** picker for `architecture-beta` diagrams.
+- **1-click AI Prompt**: Click **AI Prompt** in the header (or copy [`AI_PROMPT.md`](AI_PROMPT.md)) to give ChatGPT, Claude, or Gemini the exact ThesisSketch syntax rules and bundled icon IDs.
 - **Direct clipboard PNG copy**: Click **Copy PNG** (`Ctrl/Cmd + Shift + C`) to copy a 200, 300, or 400 DPI PNG and paste it directly into Microsoft Word or Google Docs.
 - **4 academic themes & font switching**: Includes **Academic Blue**, **IEEE Print** (black and white for bound reports), **Teal & Slate**, and **Viva Slides**, with Sans, Serif (Times New Roman), and Monospace fonts.
 - **Vector SVG & LaTeX output**: Download clean `.svg` files or generate ready-to-paste `\begin{figure}` blocks with editable captions and labels.
@@ -85,6 +86,16 @@ Live demo: https://ockersz.github.io/ThesisSketch/
 - CI/CD & Automated Testing Pipeline
 - Experimental Evaluation Workflow
 - Usability & UAT Evaluation Flow
+
+---
+
+## Generate Diagrams with Any AI
+
+You can use ChatGPT, Claude, or Gemini to draft diagrams without broken Mermaid syntax or invented icon names:
+
+1. Click **AI Prompt** in the ThesisSketch top bar (or copy the prompt from [`AI_PROMPT.md`](AI_PROMPT.md)).
+2. Optionally type what you want (for example, *"AWS architecture with CloudFront, ECS Fargate, RDS Postgres, and OpenAI"*) and click the **Copy** icon.
+3. Paste the prompt into your AI assistant, then paste its Mermaid output back into the ThesisSketch editor.
 
 ---
 

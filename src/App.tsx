@@ -10,6 +10,7 @@ import { OnboardingTour } from "./components/OnboardingTour";
 import { ShortcutsModal } from "./components/ShortcutsModal";
 import { StarToast } from "./components/StarToast";
 import { IconPickerModal } from "./components/IconPickerModal";
+import { AiPromptModal } from "./components/AiPromptModal";
 import { CLOUD_ICON_PACK, CloudIconEntry } from "./data/iconPack";
 import { DIAGRAM_TEMPLATES, DiagramTemplate } from "./data/templates";
 import { ACADEMIC_THEMES, AcademicTheme, FONT_CHOICES, FontChoice } from "./data/themes";
@@ -62,6 +63,7 @@ export function App() {
   const [renderError, setRenderError] = useState<string | null>(null);
   const [templatesOpen, setTemplatesOpen] = useState<boolean>(false);
   const [iconsOpen, setIconsOpen] = useState<boolean>(false);
+  const [aiPromptOpen, setAiPromptOpen] = useState<boolean>(false);
   const [latexOpen, setLatexOpen] = useState<boolean>(false);
   const [savedOpen, setSavedOpen] = useState<boolean>(false);
   const [helpOpen, setHelpOpen] = useState<boolean>(false);
@@ -280,6 +282,7 @@ export function App() {
         savedCount={savedItems.length}
         onOpenTemplates={() => setTemplatesOpen(true)}
         onOpenSaved={() => setSavedOpen(true)}
+        onOpenAiPrompt={() => setAiPromptOpen(true)}
         onOpenLatex={() => setLatexOpen(true)}
         onShareLink={handleShareLink}
         shareCopied={shareCopied}
@@ -370,6 +373,11 @@ export function App() {
         open={iconsOpen}
         onClose={() => setIconsOpen(false)}
         onInsertIcon={handleInsertIcon}
+      />
+
+      <AiPromptModal
+        open={aiPromptOpen}
+        onClose={() => setAiPromptOpen(false)}
       />
 
       <LatexModal

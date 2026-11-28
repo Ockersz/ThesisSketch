@@ -7,6 +7,7 @@ import {
   Code2,
   Download,
   FileCode2,
+  FileText,
   Image as ImageIcon,
   LayoutGrid,
   Share2,
@@ -20,6 +21,7 @@ interface HeaderProps {
   savedCount: number;
   onOpenTemplates: () => void;
   onOpenSaved: () => void;
+  onOpenAiPrompt: () => void;
   onOpenLatex: () => void;
   onShareLink: () => void;
   shareCopied: boolean;
@@ -39,6 +41,7 @@ export const Header: React.FC<HeaderProps> = ({
   savedCount,
   onOpenTemplates,
   onOpenSaved,
+  onOpenAiPrompt,
   onOpenLatex,
   onShareLink,
   shareCopied,
@@ -150,6 +153,16 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="hidden md:inline">Share</span>
             </>
           )}
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenAiPrompt}
+          title="Copy ready-to-use AI prompt for ChatGPT, Claude, or Gemini"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white hover:bg-stone-100 text-stone-700 text-xs font-medium border border-stone-200 transition"
+        >
+          <FileText className="w-3.5 h-3.5 text-stone-500" />
+          <span className="hidden sm:inline">AI Prompt</span>
         </button>
 
         <button
