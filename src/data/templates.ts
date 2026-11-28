@@ -1,0 +1,657 @@
+export type TemplateCategory =
+  | "Proposal & Planning"
+  | "System Architecture"
+  | "AI & Machine Learning"
+  | "UML & Database"
+  | "Testing & Evaluation";
+
+export interface DiagramTemplate {
+  id: string;
+  title: string;
+  category: TemplateCategory;
+  diagramType: string;
+  description: string;
+  defaultCaption: string;
+  code: string;
+}
+
+export const TEMPLATE_CATEGORIES: TemplateCategory[] = [
+  "Proposal & Planning",
+  "System Architecture",
+  "AI & Machine Learning",
+  "UML & Database",
+  "Testing & Evaluation",
+];
+
+export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
+  // =========================================================================
+  // 1. Proposal & Planning (5)
+  // =========================================================================
+  {
+    id: "research-methodology",
+    title: "Research Methodology Flowchart",
+    category: "Proposal & Planning",
+    diagramType: "Flowchart",
+    description: "End-to-end research pipeline from problem formulation to thesis evaluation.",
+    defaultCaption: "Proposed end-to-end research methodology and validation workflow.",
+    code: `flowchart TD
+  A["1. Problem Identification & Research Questions"] --> B["2. Systematic Literature Review"]
+  B --> C["3. Gap Analysis & Hypothesis"]
+  C --> D["4. System Architecture & Prototype Design"]
+  D --> E["5. Implementation & Integration"]
+  E --> F{"6. Evaluation Criteria Met?"}
+  F -- "No (Refine)" --> D
+  F -- "Yes" --> G["7. Quantitative & Qualitative Analysis"]
+  G --> H["8. Thesis Documentation & Viva Defense"]`,
+  },
+  {
+    id: "prisma-screening",
+    title: "PRISMA Literature Screening Flow",
+    category: "Proposal & Planning",
+    diagramType: "Flowchart",
+    description: "PRISMA 2020 systematic literature review identification, screening, and inclusion flow.",
+    defaultCaption: "PRISMA flow diagram illustrating study selection and exclusion criteria.",
+    code: `flowchart TD
+  subgraph Identification
+    DB1["IEEE Xplore (n = 142)"] --> MERGE["Combined Records (n = 368)"]
+    DB2["ACM Digital Library (n = 118)"] --> MERGE
+    DB3["Google Scholar / arXiv (n = 108)"] --> MERGE
+  end
+  MERGE --> DEDUP["Duplicates Removed (n = 74)"]
+  DEDUP --> SCREEN["Title & Abstract Screened (n = 294)"]
+  SCREEN -->|"Excluded (n = 212)"| EX1["Out of Scope / Non-Peer-Reviewed"]
+  SCREEN --> ELIG["Full-Text Assessed for Eligibility (n = 82)"]
+  ELIG -->|"Excluded (n = 49)"| EX2["Insufficient Evaluation / No Dataset"]
+  ELIG --> INC["Final Studies Included in Synthesis (n = 33)"]`,
+  },
+  {
+    id: "fyp-gantt-schedule",
+    title: "24-Week FYP Gantt Timeline",
+    category: "Proposal & Planning",
+    diagramType: "Gantt",
+    description: "Two-semester project schedule covering proposal, literature review, build, testing, and viva.",
+    defaultCaption: "Project execution schedule across 24 weeks from proposal to final defense.",
+    code: `gantt
+  title Final-Year Project Execution Schedule
+  dateFormat  YYYY-MM-DD
+  section Phase 1: Research
+    Topic Selection & Proposal       :done,    p1, 2026-01-05, 14d
+    Literature Review & Gap Analysis :active,  p2, 2026-01-19, 28d
+    Requirements & System Design     :         p3, 2026-02-16, 21d
+  section Phase 2: Engineering
+    Core Backend & Data Layer        :         e1, 2026-03-09, 28d
+    Frontend UI & API Integration    :         e2, 2026-03-23, 28d
+    Security Hardening & Polish      :         e3, 2026-04-20, 14d
+  section Phase 3: Evaluation
+    Unit, Integration & UAT Testing  :         t1, 2026-05-04, 14d
+    Dissertation Writing & Proofing  :         t2, 2026-05-11, 21d
+    Viva Preparation & Defense       :milestone, m1, 2026-06-01, 7d`,
+  },
+  {
+    id: "conceptual-framework",
+    title: "Conceptual Research Framework",
+    category: "Proposal & Planning",
+    diagramType: "Flowchart",
+    description: "Independent, mediating, and dependent variables for quantitative/mixed-method theses.",
+    defaultCaption: "Conceptual framework mapping independent variables to measured system outcomes.",
+    code: `flowchart LR
+  subgraph IV["Independent Variables"]
+    IV1["System Usability"]
+    IV2["Response Latency"]
+    IV3["Automation Accuracy"]
+  end
+  subgraph MV["Mediating Factors"]
+    MV1["User Trust & Adoption"]
+    MV2["Workflow Efficiency"]
+  end
+  subgraph DV["Dependent Outcomes"]
+    DV1["Task Completion Rate"]
+    DV2["Overall User Satisfaction"]
+  end
+  IV1 --> MV1
+  IV2 --> MV2
+  IV3 --> MV1
+  IV3 --> MV2
+  MV1 --> DV1
+  MV1 --> DV2
+  MV2 --> DV1
+  MV2 --> DV2`,
+  },
+  {
+    id: "agile-sprint-cycle",
+    title: "Iterative Agile FYP Workflow",
+    category: "Proposal & Planning",
+    diagramType: "Flowchart",
+    description: "Sprint-based software engineering methodology for Chapter 3 justification.",
+    defaultCaption: "Iterative Agile sprint lifecycle adopted during system development.",
+    code: `flowchart LR
+  BL["Product Backlog"] --> SP["Sprint Planning"]
+  SP --> DEV["Design & Implementation"]
+  DEV --> REV["Supervisor Demo & Code Review"]
+  REV --> TEST["Automated Testing & QA"]
+  TEST -->|"Feedback / Next Feature"| BL
+  TEST -->|"Release Candidate"| REL["Production / Evaluation Build"]`,
+  },
+
+  // =========================================================================
+  // 2. System Architecture (7)
+  // =========================================================================
+  {
+    id: "three-tier-web",
+    title: "3-Tier Web Application Architecture",
+    category: "System Architecture",
+    diagramType: "Flowchart",
+    description: "Clean separation of Presentation (React), Application API, and Persistence layers.",
+    defaultCaption: "Three-tier web application architecture showing client, API, and database layers.",
+    code: `flowchart LR
+  subgraph Client["Presentation Tier"]
+    WEB["React + TypeScript SPA"]
+    MOB["Mobile / Responsive Client"]
+  end
+  subgraph App["Application Tier (REST / JSON)"]
+    AUTH["JWT Auth & RBAC Middleware"]
+    CTRL["Controllers & Validation"]
+    SVC["Domain Services & Business Logic"]
+  end
+  subgraph Data["Data & Cache Tier"]
+    DB[("PostgreSQL / MongoDB")]
+    CACHE[("Redis Cache")]
+    OBJ["Object Storage (S3)"]
+  end
+  WEB -->|"HTTPS / TLS"| AUTH
+  MOB -->|"HTTPS / TLS"| AUTH
+  AUTH --> CTRL
+  CTRL --> SVC
+  SVC --> DB
+  SVC --> CACHE
+  SVC --> OBJ`,
+  },
+  {
+    id: "microservices-gateway",
+    title: "Microservices & API Gateway",
+    category: "System Architecture",
+    diagramType: "Flowchart",
+    description: "API Gateway routing to independent domain microservices with database-per-service.",
+    defaultCaption: "Microservices architecture with centralized API Gateway and isolated data stores.",
+    code: `flowchart TB
+  CLIENT["Web / Mobile Clients"] --> GW["API Gateway (Rate Limit + JWT Verify)"]
+  GW --> S1["Auth & User Service"]
+  GW --> S2["Core Domain Service"]
+  GW --> S3["Notification & Reporting Service"]
+  S1 --> DB1[("Users DB")]
+  S2 --> DB2[("Core DB")]
+  S2 <-->|"Async Events"| MQ["Message Broker (RabbitMQ / Kafka)"]
+  MQ --> S3
+  S3 --> DB3[("Audit & Logs DB")]`,
+  },
+  {
+    id: "iot-esp32-cloud",
+    title: "IoT Edge-to-Cloud Architecture (ESP32)",
+    category: "System Architecture",
+    diagramType: "Flowchart",
+    description: "Sensor node -> ESP32 microcontroller -> MQTT/HTTP -> Cloud API -> Live Dashboard.",
+    defaultCaption: "End-to-end IoT telemetry and alert pipeline from edge sensors to web dashboard.",
+    code: `flowchart LR
+  subgraph Edge["Hardware Edge Node"]
+    SEN["Sensors (DHT22 / PIR / RFID)"] --> MCU["ESP32 Microcontroller"]
+    CAM["ESP32-CAM / Actuator"] <--> MCU
+  end
+  subgraph Transport["Connectivity"]
+    MQTT["MQTT Broker / HTTPS REST"]
+  end
+  subgraph Cloud["Backend & Storage"]
+    API["Ingestion API Server"]
+    TSDB[("Time-Series / SQL DB")]
+    ALERT["Alert Engine (Telegram / Email)"]
+  end
+  subgraph UI["Monitoring"]
+    DASH["Real-Time Web Dashboard"]
+  end
+  MCU -->|"Wi-Fi / TLS"| MQTT
+  MQTT --> API
+  API --> TSDB
+  API --> ALERT
+  TSDB --> DASH`,
+  },
+  {
+    id: "clean-hexagonal",
+    title: "Clean / Hexagonal Architecture",
+    category: "System Architecture",
+    diagramType: "Flowchart",
+    description: "Domain-centric ports and adapters isolating business rules from frameworks.",
+    defaultCaption: "Hexagonal (Ports and Adapters) architecture isolating core domain logic.",
+    code: `flowchart LR
+  subgraph Inbound["Driving Adapters"]
+    REST["REST Controllers"]
+    CLI["CLI / Cron Jobs"]
+  end
+  subgraph Core["Application Core"]
+    INPORT["Inbound Ports (Use Cases)"]
+    DOM["Domain Entities & Rules"]
+    OUTPORT["Outbound Ports (Interfaces)"]
+  end
+  subgraph Outbound["Driven Adapters"]
+    REPO["SQL / NoSQL Repository"]
+    EXT["External Email / Payment API"]
+  end
+  REST --> INPORT
+  CLI --> INPORT
+  INPORT --> DOM
+  DOM --> OUTPORT
+  OUTPORT --> REPO
+  OUTPORT --> EXT`,
+  },
+  {
+    id: "aws-cloud-deployment",
+    title: "Cloud Deployment Topology (AWS)",
+    category: "System Architecture",
+    diagramType: "Flowchart",
+    description: "CDN, Load Balancer, containerized backend services, managed RDS, and S3 storage.",
+    defaultCaption: "Production cloud deployment topology with load balancing and managed persistence.",
+    code: `flowchart TB
+  USER["End Users"] --> CDN["CloudFront CDN + Static Assets (S3)"]
+  USER --> ALB["Application Load Balancer (HTTPS)"]
+  subgraph VPC["Private VPC"]
+    ALB --> ECS1["API Container Instance A"]
+    ALB --> ECS2["API Container Instance B"]
+    ECS1 --> RDS[("Managed RDS Primary")]
+    ECS2 --> RDS
+    RDS --> REPLICA[("Read Replica")]
+  end`,
+  },
+  {
+    id: "event-driven-cqrs",
+    title: "Event-Driven Architecture (Pub/Sub)",
+    category: "System Architecture",
+    diagramType: "Flowchart",
+    description: "Decoupled producers, event bus topics, and asynchronous worker consumers.",
+    defaultCaption: "Asynchronous event-driven architecture using a central pub/sub event bus.",
+    code: `flowchart LR
+  P1["Order Service"] -->|"OrderCreated"| BUS["Event Bus / Kafka"]
+  P2["Payment Service"] -->|"PaymentSettled"| BUS
+  BUS --> C1["Inventory Worker"]
+  BUS --> C2["Email & Receipt Worker"]
+  BUS --> C3["Analytics Projections"]`,
+  },
+  {
+    id: "realtime-websocket",
+    title: "Real-Time WebSocket Sync Flow",
+    category: "System Architecture",
+    diagramType: "Flowchart",
+    description: "Bidirectional WebSocket gateway with Redis pub/sub fan-out across server nodes.",
+    defaultCaption: "Scalable WebSocket architecture using Redis Pub/Sub for multi-instance broadcast.",
+    code: `flowchart LR
+  U1["Client A"] <-->|"WS"| N1["Node Server 1"]
+  U2["Client B"] <-->|"WS"| N2["Node Server 2"]
+  N1 <-->|"Pub/Sub"| REDIS[("Redis Adapter")]
+  N2 <-->|"Pub/Sub"| REDIS
+  N1 --> DB[("Persistent DB")]
+  N2 --> DB`,
+  },
+
+  // =========================================================================
+  // 3. AI & Machine Learning (5)
+  // =========================================================================
+  {
+    id: "rag-llm-pipeline",
+    title: "RAG & LLM Agent Pipeline",
+    category: "AI & Machine Learning",
+    diagramType: "Flowchart",
+    description: "Document chunking, embeddings, vector retrieval, prompt grounding, and LLM response.",
+    defaultCaption: "Retrieval-Augmented Generation (RAG) pipeline with vector store grounding.",
+    code: `flowchart TB
+  subgraph Ingestion["Offline Knowledge Indexing"]
+    DOC["PDFs / Docs"] --> CHUNK["Text Splitter & Chunker"]
+    CHUNK --> EMB1["Embedding Model"]
+    EMB1 --> VDB[("Vector Database")]
+  end
+  subgraph Query["Online Query Pipeline"]
+    UQ["User Query"] --> EMB2["Query Embedding"]
+    EMB2 -->|"Top-K Similarity"| VDB
+    VDB --> CTX["Retrieved Context Chunks"]
+    UQ --> PROMPT["Grounded Prompt Builder"]
+    CTX --> PROMPT
+    PROMPT --> LLM["LLM Inference"]
+    LLM --> ANS["Cited Answer + Guardrails"]
+  end`,
+  },
+  {
+    id: "ml-training-pipeline",
+    title: "ML Training & Evaluation Pipeline",
+    category: "AI & Machine Learning",
+    diagramType: "Flowchart",
+    description: "Raw dataset preprocessing, stratified split, cross-validation, and model registry.",
+    defaultCaption: "Supervised machine learning training, cross-validation, and evaluation workflow.",
+    code: `flowchart LR
+  RAW["Raw Dataset"] --> CLEAN["Cleaning & Imputation"]
+  CLEAN --> FEAT["Feature Engineering & Scaling"]
+  FEAT --> SPLIT{"Train / Val / Test Split"}
+  SPLIT -->|"Train + Val"| CV["K-Fold Cross-Validation"]
+  CV --> TRAIN["Model Training & Tuning"]
+  SPLIT -->|"Holdout Test"| EVAL["Metrics (F1, ROC-AUC, RMSE)"]
+  TRAIN --> EVAL
+  EVAL --> REG["Model Artifact Registry"]`,
+  },
+  {
+    id: "cnn-vision-pipeline",
+    title: "Computer Vision / CNN Inference Flow",
+    category: "AI & Machine Learning",
+    diagramType: "Flowchart",
+    description: "Image capture, preprocessing, CNN feature extraction, classification, and output.",
+    defaultCaption: "Deep learning computer vision pipeline from image acquisition to classification.",
+    code: `flowchart LR
+  IMG["Camera / Input Image"] --> PRE["Resize, Normalize & Augment"]
+  PRE --> BACK["CNN Backbone (ResNet / MobileNet)"]
+  BACK --> POOL["Global Average Pooling"]
+  POOL --> HEAD["Dense Classifier + Softmax"]
+  HEAD --> OUT["Predicted Class + Confidence"]`,
+  },
+  {
+    id: "federated-learning",
+    title: "Federated Learning Architecture",
+    category: "AI & Machine Learning",
+    diagramType: "Flowchart",
+    description: "Privacy-preserving local client training with central FedAvg weight aggregation.",
+    defaultCaption: "Federated learning cycle aggregating local model updates without sharing raw data.",
+    code: `flowchart TB
+  AGG["Central Aggregation Server (FedAvg)"] -->|"Global Weights W(t)"| C1["Client Node 1 (Local Data)"]
+  AGG -->|"Global Weights W(t)"| C2["Client Node 2 (Local Data)"]
+  AGG -->|"Global Weights W(t)"| C3["Client Node 3 (Local Data)"]
+  C1 -->|"Delta W1"| AGG
+  C2 -->|"Delta W2"| AGG
+  C3 -->|"Delta W3"| AGG`,
+  },
+  {
+    id: "nlp-sentiment-pipeline",
+    title: "NLP Text Classification Pipeline",
+    category: "AI & Machine Learning",
+    diagramType: "Flowchart",
+    description: "Tokenization, transformer encoder, attention pooling, and multi-class prediction.",
+    defaultCaption: "Transformer-based NLP pipeline for text classification and sentiment scoring.",
+    code: `flowchart LR
+  TXT["Raw User Text"] --> TOK["Tokenizer & Subword IDs"]
+  TOK --> ENC["Transformer Encoder Layers"]
+  ENC --> CLS["Pooled Representation"]
+  CLS --> FC["Classification Head"]
+  FC --> LAB["Label (Positive / Neutral / Negative)"]`,
+  },
+
+  // =========================================================================
+  // 4. UML & Database (8)
+  // =========================================================================
+  {
+    id: "erd-lms",
+    title: "ER Diagram — E-Learning / LMS",
+    category: "UML & Database",
+    diagramType: "ER Diagram",
+    description: "Normalized relational schema for users, courses, enrollments, and submissions.",
+    defaultCaption: "Entity-Relationship Diagram (ERD) for the Learning Management System database.",
+    code: `erDiagram
+  USER ||--o{ ENROLLMENT : enrolls
+  COURSE ||--o{ ENROLLMENT : contains
+  USER ||--o{ COURSE : teaches
+  COURSE ||--o{ ASSIGNMENT : includes
+  ASSIGNMENT ||--o{ SUBMISSION : receives
+  USER ||--o{ SUBMISSION : submits
+
+  USER {
+    uuid id PK
+    string full_name
+    string email UK
+    string role
+  }
+  COURSE {
+    uuid id PK
+    string code UK
+    string title
+    uuid instructor_id FK
+  }
+  ENROLLMENT {
+    uuid id PK
+    uuid student_id FK
+    uuid course_id FK
+    datetime enrolled_at
+  }
+  ASSIGNMENT {
+    uuid id PK
+    uuid course_id FK
+    string title
+    datetime due_date
+  }
+  SUBMISSION {
+    uuid id PK
+    uuid assignment_id FK
+    uuid student_id FK
+    float grade
+  }`,
+  },
+  {
+    id: "erd-ecommerce",
+    title: "ER Diagram — E-Commerce Orders",
+    category: "UML & Database",
+    diagramType: "ER Diagram",
+    description: "Customer, order, line-item, product, and payment relational database schema.",
+    defaultCaption: "Entity-Relationship Diagram covering customers, orders, products, and payments.",
+    code: `erDiagram
+  CUSTOMER ||--o{ ORDER : places
+  ORDER ||--|{ ORDER_ITEM : contains
+  PRODUCT ||--o{ ORDER_ITEM : referenced_in
+  ORDER ||--|| PAYMENT : settles
+
+  CUSTOMER {
+    int customer_id PK
+    string name
+    string email UK
+  }
+  ORDER {
+    int order_id PK
+    int customer_id FK
+    string status
+    datetime created_at
+  }
+  ORDER_ITEM {
+    int item_id PK
+    int order_id FK
+    int product_id FK
+    int quantity
+    decimal unit_price
+  }
+  PRODUCT {
+    int product_id PK
+    string sku UK
+    string name
+    decimal price
+    int stock_qty
+  }
+  PAYMENT {
+    int payment_id PK
+    int order_id FK
+    string method
+    decimal amount
+  }`,
+  },
+  {
+    id: "sequence-jwt-auth",
+    title: "Sequence Diagram — JWT Authentication",
+    category: "UML & Database",
+    diagramType: "Sequence",
+    description: "Login request, bcrypt verification, JWT access/refresh tokens, and protected call.",
+    defaultCaption: "UML Sequence Diagram detailing JWT authentication and authorized API access.",
+    code: `sequenceDiagram
+  autonumber
+  actor User
+  participant Client as React Client
+  participant API as Auth Controller
+  participant DB as User Database
+
+  User->>Client: Enter email & password
+  Client->>API: POST /api/auth/login
+  API->>DB: Query user by email
+  DB-->>API: User record (hashed password)
+  API->>API: Verify password hash (bcrypt)
+  alt Valid Credentials
+    API-->>Client: 200 OK (Access JWT + Refresh Cookie)
+    Client->>API: GET /api/protected (Authorization: Bearer JWT)
+    API-->>Client: 200 OK (Requested Resource)
+  else Invalid Credentials
+    API-->>Client: 401 Unauthorized
+  end`,
+  },
+  {
+    id: "sequence-checkout",
+    title: "Sequence Diagram — Payment Checkout",
+    category: "UML & Database",
+    diagramType: "Sequence",
+    description: "Order creation, payment gateway webhook confirmation, and inventory deduction.",
+    defaultCaption: "UML Sequence Diagram for transactional order placement and payment webhook.",
+    code: `sequenceDiagram
+  autonumber
+  actor Buyer
+  participant Web as Checkout UI
+  participant OrderAPI as Order Service
+  participant Stripe as Payment Gateway
+  participant DB as Database
+
+  Buyer->>Web: Click Pay Now
+  Web->>OrderAPI: POST /orders (cart items)
+  OrderAPI->>DB: Save Order (PENDING)
+  OrderAPI->>Stripe: Create PaymentIntent
+  Stripe-->>OrderAPI: clientSecret
+  OrderAPI-->>Web: Return clientSecret
+  Web->>Stripe: Confirm Card Payment
+  Stripe-->>OrderAPI: Webhook (payment_intent.succeeded)
+  OrderAPI->>DB: Update Order (PAID) & Decrement Stock`,
+  },
+  {
+    id: "class-domain-model",
+    title: "UML Class Diagram — Domain Model",
+    category: "UML & Database",
+    diagramType: "Class",
+    description: "Object-oriented class hierarchy with inheritance, composition, and methods.",
+    defaultCaption: "UML Class Diagram illustrating core domain entities and relationships.",
+    code: `classDiagram
+  class Account {
+    +UUID id
+    +String email
+    +String role
+    +authenticate() bool
+  }
+  class Student {
+    +String studentNumber
+    +submitWork() void
+  }
+  class Supervisor {
+    +String department
+    +reviewSubmission() void
+  }
+  class Project {
+    +UUID id
+    +String title
+    +ProjectStatus status
+    +updateStatus() void
+  }
+  Account <|-- Student
+  Account <|-- Supervisor
+  Student "1" --> "1" Project : owns
+  Supervisor "1" --> "*" Project : supervises`,
+  },
+  {
+    id: "state-order-lifecycle",
+    title: "UML State Machine — Request Lifecycle",
+    category: "UML & Database",
+    diagramType: "State",
+    description: "Finite state transitions with guard conditions from draft to completion.",
+    defaultCaption: "UML State Machine Diagram modeling valid request lifecycle transitions.",
+    code: `stateDiagram-v2
+  [*] --> Draft
+  Draft --> Submitted : Submit for Review
+  Submitted --> UnderReview : Assign Reviewer
+  UnderReview --> RevisionsNeeded : Request Changes
+  RevisionsNeeded --> Submitted : Resubmit
+  UnderReview --> Approved : Accept
+  UnderReview --> Rejected : Decline
+  Approved --> [*]
+  Rejected --> [*]`,
+  },
+  {
+    id: "activity-user-journey",
+    title: "Activity Diagram — User Workflow",
+    category: "UML & Database",
+    diagramType: "Flowchart",
+    description: "Decision branches, validation loops, and completion path for Chapter 3.",
+    defaultCaption: "System activity diagram showing validation checks and user workflow branches.",
+    code: `flowchart TD
+  START(["Start"]) --> AUTH{"Authenticated?"}
+  AUTH -- "No" --> LOGIN["Sign In / Register"]
+  LOGIN --> AUTH
+  AUTH -- "Yes" --> FORM["Fill Submission Form"]
+  FORM --> VAL{"Inputs Valid?"}
+  VAL -- "No" --> ERR["Display Validation Error"] --> FORM
+  VAL -- "Yes" --> SAVE["Persist Record & Notify"]
+  SAVE --> DONE(["End"])`,
+  },
+  {
+    id: "use-case-roles",
+    title: "Role & Use-Case Matrix",
+    category: "UML & Database",
+    diagramType: "Flowchart",
+    description: "Actor-to-capability mapping across Guest, Registered User, and Admin roles.",
+    defaultCaption: "Role-based access and system use-case overview across three actor tiers.",
+    code: `flowchart LR
+  GUEST(["Guest User"]) --> UC1["Browse Public Catalog"]
+  GUEST --> UC2["Register / Sign In"]
+  USER(["Authenticated User"]) --> UC3["Create & Edit Records"]
+  USER --> UC4["Export Reports"]
+  ADMIN(["Administrator"]) --> UC5["Manage User Roles"]
+  ADMIN --> UC6["Audit Logs & System Config"]`,
+  },
+
+  // =========================================================================
+  // 5. Testing & Evaluation (3)
+  // =========================================================================
+  {
+    id: "cicd-testing-pipeline",
+    title: "CI/CD & Automated Testing Pipeline",
+    category: "Testing & Evaluation",
+    diagramType: "Flowchart",
+    description: "Git push -> Lint -> Unit/Integration Tests -> Docker Build -> Staging & Production.",
+    defaultCaption: "Continuous Integration and Continuous Deployment (CI/CD) verification pipeline.",
+    code: `flowchart LR
+  PUSH["Git Push / Pull Request"] --> LINT["ESLint & TypeScript Check"]
+  LINT --> UNIT["Unit Tests (Jest / JUnit)"]
+  UNIT --> INT["Integration & API Tests"]
+  INT --> BUILD["Docker / Vite Production Build"]
+  BUILD -->|"Main Branch"| STG["Deploy to Staging / Preview"]
+  STG --> E2E["Playwright E2E Smoke Check"]
+  E2E --> PROD["Release to Production"]`,
+  },
+  {
+    id: "experiment-benchmarking",
+    title: "Experimental Evaluation Workflow",
+    category: "Testing & Evaluation",
+    diagramType: "Flowchart",
+    description: "Controlled benchmarking workflow comparing baseline vs. proposed system.",
+    defaultCaption: "Experimental evaluation setup comparing baseline and proposed approaches.",
+    code: `flowchart TB
+  DATA["Standardized Benchmark Dataset"] --> BASE["Baseline Method"]
+  DATA --> PROP["Proposed System"]
+  BASE --> MET["Measure Latency, Accuracy & Memory"]
+  PROP --> MET
+  MET --> STAT["Statistical Significance Testing"]
+  STAT --> VIZ["Generate Comparison Charts & Tables"]`,
+  },
+  {
+    id: "usability-testing-sus",
+    title: "Usability & UAT Evaluation Flow",
+    category: "Testing & Evaluation",
+    diagramType: "Flowchart",
+    description: "Task-based user acceptance testing combined with System Usability Scale (SUS) scoring.",
+    defaultCaption: "User Acceptance Testing (UAT) and System Usability Scale (SUS) evaluation protocol.",
+    code: `flowchart LR
+  PART["Recruit Target Participants (n >= 15)"] --> BRIEF["Task Briefing & Consent"]
+  BRIEF --> TASKS["Execute Core Benchmark Tasks"]
+  TASKS --> OBS["Record Completion Time & Error Rate"]
+  OBS --> SUS["Administer SUS Questionnaire"]
+  SUS --> SCORE["Compute Mean SUS Score & Insights"]`,
+  },
+];
