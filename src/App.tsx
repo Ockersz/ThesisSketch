@@ -27,6 +27,7 @@ import {
   downloadPng,
   downloadSvg,
   encodeStateToHash,
+  prepareCleanSvg,
 } from "./utils/exportDiagram";
 import { hydrateMissingIcons } from "./utils/hydrateIcons";
 import {
@@ -36,8 +37,28 @@ import {
 } from "./utils/legendSvg";
 
 const STORAGE_SAVED_KEY = "thesissketch_saved_v1";
+const STORAGE_AUTOSAVE_KEY = "thesissketch_autosave_v1";
 const STORAGE_TOUR_KEY = "thesissketch_tour_done_v1";
 const STORAGE_STAR_KEY = "thesissketch_star_prompted_v1";
+
+interface AutosaveDraft {
+  title?: string;
+  caption?: string;
+  code?: string;
+  themeId?: AcademicTheme["id"];
+  fontId?: FontChoice["id"];
+  layoutEngine?: LayoutEngine;
+  legend?: LegendConfig;
+}
+
+function loadAutosaveDraft(): AutosaveDraft | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_AUTOSAVE_KEY);
+    return raw ? (JSON.parse(raw) as AutosaveDraft) : null;
+  } catch {
+    return null;
+  }
+}
 
 mermaid.registerIconPacks([
   {
@@ -54,26 +75,37 @@ const DEFAULT_TEMPLATE =
 
 export function App() {
   const initialShared = useMemo(() => decodeStateFromHash(window.location.hash), []);
+  const initialAutosave = useMemo(
+    () => (initialShared ? null : loadAutosaveDraft()),
+    [initialShared]
+  );
 
   const [activeTemplateId, setActiveTemplateId] = useState<string>(DEFAULT_TEMPLATE.id);
   const [title, setTitle] = useState<string>(
-    initialShared?.title || DEFAULT_TEMPLATE.title
+    initialShared?.title || initialAutosave?.title || DEFAULT_TEMPLATE.title
   );
   const [caption, setCaption] = useState<string>(
-    initialShared?.caption || DEFAULT_TEMPLATE.defaultCaption
+    initialShared?.caption || initialAutosave?.caption || DEFAULT_TEMPLATE.defaultCaption
   );
-  const [code, setCode] = useState<string>(initialShared?.code || DEFAULT_TEMPLATE.code);
+  const [code, setCode] = useState<string>(
+    initialShared?.code || initialAutosave?.code || DEFAULT_TEMPLATE.code
+  );
   const [themeId, setThemeId] = useState<AcademicTheme["id"]>(
-    (initialShared?.themeId as AcademicTheme["id"]) || "academic-blue"
+    (initialShared?.themeId as AcademicTheme["id"]) ||
+      initialAutosave?.themeId ||
+      "academic-blue"
   );
   const [fontId, setFontId] = useState<FontChoice["id"]>(
-    (initialShared?.fontId as FontChoice["id"]) || "sans"
+    (initialShared?.fontId as FontChoice["id"]) || initialAutosave?.fontId || "sans"
   );
   const [exportScale, setExportScale] = useState<2 | 3 | 4>(3);
-  const [layoutEngine, setLayoutEngine] = useState<LayoutEngine>("dagre");
-  const [legend, setLegend] = useState<LegendConfig>(
-    initialShared?.legend || DEFAULT_LEGEND
+  const [layoutEngine, setLayoutEngine] = useState<LayoutEngine>(
+    initialAutosave?.layoutEngine || "dagre"
   );
+  const [legend, setLegend] = useState<LegendConfig>(
+    initialShared?.legend || initialAutosave?.legend || DEFAULT_LEGEND
+  );
+  const [mobileTab, setMobileTab] = useState<"code" | "preview">("preview");
 
   const [splitPercent, setSplitPercent] = useState<number>(42);
   const [resizing, setResizing] = useState<boolean>(false);
@@ -363,6 +395,36 @@ export function App() {
     setTimeout(() => setShareCopied(false), 1800);
   };
 
+  // Debounced autosave of active workspace draft to localStorage
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(
+          STORAGE_AUTOSAVE_KEY,
+          JSON.stringify({ title, caption, code, themeId, fontId, layoutEngine, legend })
+        );
+      } catch {
+        // ignore storage quota errors
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [title, caption, code, themeId, fontId, layoutEngine, legend]);
+
+  // Recover cleanly from stale-deploy Vite preload errors
+  useEffect(() => {
+    const onPreloadError = (event: Event) => {
+      event.preventDefault();
+      setRenderError({
+        kind: "chunk",
+        title: "App updated - reload needed",
+        message:
+          "A newer version of ThesisSketch was deployed while this tab was open. Reload to load the latest version (your draft is autosaved).",
+      });
+    };
+    window.addEventListener("vite:preloadError", onPreloadError);
+    return () => window.removeEventListener("vite:preloadError", onPreloadError);
+  }, []);
+
   return (
     <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#F7F6F3]">
       <Header
@@ -397,8 +459,44 @@ export function App() {
           }
         }}
         onExportMmd={() => downloadMmd(code, title)}
+        onPrintPdf={() => window.print()}
+        onCopySvg={() => {
+          if (displaySvg) {
+            const { serialized } = prepareCleanSvg(displaySvg);
+            void navigator.clipboard.writeText(serialized);
+          }
+        }}
+        onCopyMarkdown={() => {
+          void navigator.clipboard.writeText(`\`\`\`mermaid\n${code.trimEnd()}\n\`\`\``);
+        }}
         exportScale={exportScale}
       />
+
+      {/* Mobile Code / Preview Tabs */}
+      <div className="lg:hidden no-print px-3 py-1.5 bg-[#F7F6F3] border-b border-stone-200 flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          onClick={() => setMobileTab("preview")}
+          className={`flex-1 py-1.5 rounded-md text-xs font-medium transition ${
+            mobileTab === "preview"
+              ? "bg-stone-900 text-white"
+              : "bg-white text-stone-700 border border-stone-200"
+          }`}
+        >
+          Preview
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileTab("code")}
+          className={`flex-1 py-1.5 rounded-md text-xs font-medium transition ${
+            mobileTab === "code"
+              ? "bg-stone-900 text-white"
+              : "bg-white text-stone-700 border border-stone-200"
+          }`}
+        >
+          Code
+        </button>
+      </div>
 
       <main
         ref={mainRef}
@@ -406,7 +504,9 @@ export function App() {
       >
         <div
           style={{ width: undefined }}
-          className="h-64 lg:h-full min-h-0 shrink-0 lg:[width:var(--split-left)] border-b lg:border-b-0 border-stone-200"
+          className={`no-print ${
+            mobileTab === "code" ? "flex-1" : "hidden"
+          } lg:block lg:h-full min-h-0 shrink-0 lg:[width:var(--split-left)] border-b lg:border-b-0 border-stone-200`}
           ref={(el) => {
             if (el) el.style.setProperty("--split-left", `${splitPercent}%`);
           }}
@@ -429,7 +529,7 @@ export function App() {
           title="Drag to resize, double-click to reset"
           onMouseDown={() => setResizing(true)}
           onDoubleClick={() => setSplitPercent(42)}
-          className="hidden lg:flex w-2 -mx-1 z-20 cursor-col-resize items-center justify-center group shrink-0"
+          className="no-print hidden lg:flex w-2 -mx-1 z-20 cursor-col-resize items-center justify-center group shrink-0"
         >
           <div
             className={`w-px h-full transition-colors ${
@@ -438,7 +538,11 @@ export function App() {
           />
         </div>
 
-        <div className="flex-1 min-w-0 min-h-0 h-full">
+        <div
+          className={`${
+            mobileTab === "preview" ? "flex-1" : "hidden"
+          } lg:block lg:flex-1 min-w-0 min-h-0 h-full`}
+        >
           <PreviewPane
             svg={displaySvg}
             selectedTheme={selectedTheme}

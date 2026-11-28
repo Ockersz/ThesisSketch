@@ -28,3 +28,46 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #a8a29e;
 }
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    width: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .print-canvas {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    transform: none !important;
+  }
+
+  .diagram-svg-host > svg {
+    max-height: none !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+}

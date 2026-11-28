@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Grid, HelpCircle, ListChecks, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Expand, Grid, HelpCircle, ListChecks, Maximize2, Minimize2, ZoomIn, ZoomOut } from "lucide-react";
 import { ACADEMIC_THEMES, AcademicTheme, FONT_CHOICES, FontChoice } from "../data/themes";
 import type { LayoutEngine } from "../App";
 
@@ -39,6 +39,16 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
   const [dragging, setDragging] = useState(false);
   const [dragOrigin, setDragOrigin] = useState({ x: 0, y: 0 });
   const [showGrid, setShowGrid] = useState(true);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFullscreen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [fullscreen]);
 
   const handleMouseDown = (e: React.MouseEvent) => {
     if (e.button !== 0) return;
@@ -66,11 +76,17 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
   };
 
   return (
-    <section className="flex flex-col h-full bg-white relative overflow-hidden">
+    <section
+      className={
+        fullscreen
+          ? "fixed inset-0 z-40 flex flex-col bg-white overflow-hidden"
+          : "flex flex-col h-full bg-white relative overflow-hidden"
+      }
+    >
       {/* Top Styling Bar */}
       <div
         data-tour="style-bar"
-        className="px-3 py-1.5 bg-[#F7F6F3] border-b border-stone-200 flex items-center justify-between gap-2 flex-wrap z-10"
+        className="no-print px-3 py-1.5 bg-[#F7F6F3] border-b border-stone-200 flex items-center justify-between gap-2 flex-wrap z-10"
       >
         <div className="flex items-center gap-1 flex-wrap">
           <span className="text-[11px] font-medium text-stone-500 mr-1">Theme:</span>
@@ -171,7 +187,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
             transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
             transformOrigin: "center center",
           }}
-          className="transition-transform duration-75 ease-out bg-white rounded-lg border border-stone-200 shadow-sm p-6 sm:p-8 w-[94%] max-w-[1180px] max-h-[92%] flex items-center justify-center overflow-visible"
+          className="print-canvas transition-transform duration-75 ease-out bg-white rounded-lg border border-stone-200 shadow-sm p-6 sm:p-8 w-[94%] max-w-[1180px] max-h-[92%] flex items-center justify-center overflow-visible"
         >
           {svg ? (
             <div
@@ -184,7 +200,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
         </div>
 
         {/* Bottom-Right Canvas Controls (Excalidraw style) */}
-        <div className="absolute bottom-3.5 right-3.5 flex items-center gap-0.5 bg-[#F7F6F3] border border-stone-200 rounded-lg shadow-sm p-1 z-10">
+        <div className="no-print absolute bottom-3.5 right-3.5 flex items-center gap-0.5 bg-[#F7F6F3] border border-stone-200 rounded-lg shadow-sm p-1 z-10">
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(0.25, +(z - 0.15).toFixed(2)))}
@@ -227,6 +243,16 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
             title="Toggle dot grid"
           >
             <Grid className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setFullscreen((f) => !f)}
+            className={`p-1.5 rounded transition ${
+              fullscreen ? "bg-stone-900 text-white" : "hover:bg-stone-200/70 text-stone-700"
+            }`}
+            title={fullscreen ? "Exit fullscreen (Esc)" : "Fullscreen preview"}
+          >
+            {fullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Expand className="w-3.5 h-3.5" />}
           </button>
           <div className="w-px h-4 bg-stone-300 mx-0.5" />
           <button

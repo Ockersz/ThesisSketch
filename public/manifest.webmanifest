@@ -1,0 +1,9 @@
+{
+  "name": "ThesisSketch",
+  "short_name": "ThesisSketch",
+  "description": "Browser-based Mermaid diagram editor for thesis and final-year project reports.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F7F6F3",
+  "theme_color": "#18181B"
+}

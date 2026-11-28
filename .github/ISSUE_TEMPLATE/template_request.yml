@@ -1,0 +1,30 @@
+name: Template request
+description: Suggest a new academic, UML, or cloud architecture starter template
+labels: ["enhancement", "template"]
+body:
+  - type: input
+    id: title
+    attributes:
+      label: Template name
+      placeholder: e.g., Micro-Frontend Architecture or OAuth 2.0 PKCE Flow
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Proposal & Planning
+        - System Architecture
+        - AI & Machine Learning
+        - UML & Database
+        - Testing & Evaluation
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Key components or Mermaid draft
+      description: Describe the nodes/relationships or paste a draft Mermaid snippet.
+    validations:
+      required: true

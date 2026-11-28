@@ -5,11 +5,13 @@ import {
   ChevronDown,
   ClipboardCopy,
   Code2,
+  Copy,
   Download,
   FileCode2,
   FileText,
   Image as ImageIcon,
   LayoutGrid,
+  Printer,
   Share2,
   Star,
 } from "lucide-react";
@@ -31,6 +33,9 @@ interface HeaderProps {
   onExportPngTransparent: () => void;
   onExportSvg: () => void;
   onExportMmd: () => void;
+  onPrintPdf: () => void;
+  onCopySvg: () => void;
+  onCopyMarkdown: () => void;
   exportScale: 2 | 3 | 4;
 }
 
@@ -51,6 +56,9 @@ export const Header: React.FC<HeaderProps> = ({
   onExportPngTransparent,
   onExportSvg,
   onExportMmd,
+  onPrintPdf,
+  onCopySvg,
+  onCopyMarkdown,
   exportScale,
 }) => {
   const [exportOpen, setExportOpen] = useState(false);
@@ -69,7 +77,7 @@ export const Header: React.FC<HeaderProps> = ({
   const dpiLabel = exportScale === 3 ? "300 DPI" : exportScale === 4 ? "400 DPI" : "200 DPI";
 
   return (
-    <header className="h-12 bg-[#F7F6F3] text-stone-900 border-b border-stone-200 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-30">
+    <header className="no-print h-12 bg-[#F7F6F3] text-stone-900 border-b border-stone-200 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-30">
       {/* Left: Geometric mark + Diagram Title */}
       <div className="flex items-center gap-2.5 min-w-0">
         <div className="flex items-center gap-2 shrink-0">
@@ -271,6 +279,49 @@ export const Header: React.FC<HeaderProps> = ({
                 <div>
                   <div className="font-medium text-stone-900">Mermaid source (.mmd)</div>
                   <div className="text-[11px] text-stone-500">Plain text diagram file</div>
+                </div>
+              </button>
+              <div className="my-1 border-t border-stone-100" />
+              <button
+                type="button"
+                onClick={() => {
+                  setExportOpen(false);
+                  onPrintPdf();
+                }}
+                className="w-full px-3 py-2 text-left text-xs hover:bg-stone-50 flex items-center gap-2.5"
+              >
+                <Printer className="w-4 h-4 text-stone-500 shrink-0" />
+                <div>
+                  <div className="font-medium text-stone-900">Print / Save as PDF</div>
+                  <div className="text-[11px] text-stone-500">Vector PDF via browser print</div>
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setExportOpen(false);
+                  onCopySvg();
+                }}
+                className="w-full px-3 py-2 text-left text-xs hover:bg-stone-50 flex items-center gap-2.5"
+              >
+                <Copy className="w-4 h-4 text-stone-500 shrink-0" />
+                <div>
+                  <div className="font-medium text-stone-900">Copy SVG code</div>
+                  <div className="text-[11px] text-stone-500">Vector markup to clipboard</div>
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setExportOpen(false);
+                  onCopyMarkdown();
+                }}
+                className="w-full px-3 py-2 text-left text-xs hover:bg-stone-50 flex items-center gap-2.5"
+              >
+                <FileText className="w-4 h-4 text-stone-500 shrink-0" />
+                <div>
+                  <div className="font-medium text-stone-900">Copy Markdown block</div>
+                  <div className="text-[11px] text-stone-500">Fenced mermaid for GitHub / Notion</div>
                 </div>
               </button>
             </div>
