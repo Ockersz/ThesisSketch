@@ -17,6 +17,11 @@ import {
 } from "./components/IconPickerModal";
 import { AiPromptModal } from "./components/AiPromptModal";
 import { LegendModal } from "./components/LegendModal";
+import {
+  MobileBottomNav,
+  MobileExportSheet,
+  MobileStyleSheet,
+} from "./components/MobileBottomSheets";
 import { CLOUD_ICON_PACK, CloudIconEntry } from "./data/iconPack";
 import { DIAGRAM_TEMPLATES, DiagramTemplate } from "./data/templates";
 import { ACADEMIC_THEMES, AcademicTheme, FONT_CHOICES, FontChoice } from "./data/themes";
@@ -28,6 +33,7 @@ import {
   downloadSvg,
   encodeStateToHash,
   prepareCleanSvg,
+  sharePngImage,
 } from "./utils/exportDiagram";
 import { hydrateMissingIcons } from "./utils/hydrateIcons";
 import {
@@ -116,6 +122,8 @@ export function App() {
   const [iconsOpen, setIconsOpen] = useState<boolean>(false);
   const [aiPromptOpen, setAiPromptOpen] = useState<boolean>(false);
   const [legendOpen, setLegendOpen] = useState<boolean>(false);
+  const [styleSheetOpen, setStyleSheetOpen] = useState<boolean>(false);
+  const [exportSheetOpen, setExportSheetOpen] = useState<boolean>(false);
   const [latexOpen, setLatexOpen] = useState<boolean>(false);
   const [savedOpen, setSavedOpen] = useState<boolean>(false);
   const [helpOpen, setHelpOpen] = useState<boolean>(false);
@@ -426,7 +434,7 @@ export function App() {
   }, []);
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#F7F6F3]">
+    <div className="h-[100dvh] w-screen flex flex-col overflow-hidden bg-[#F7F6F3]">
       <Header
         title={title}
         onTitleChange={setTitle}
@@ -471,32 +479,6 @@ export function App() {
         }}
         exportScale={exportScale}
       />
-
-      {/* Mobile Code / Preview Tabs */}
-      <div className="lg:hidden no-print px-3 py-1.5 bg-[#F7F6F3] border-b border-stone-200 flex items-center gap-1.5 shrink-0">
-        <button
-          type="button"
-          onClick={() => setMobileTab("preview")}
-          className={`flex-1 py-1.5 rounded-md text-xs font-medium transition ${
-            mobileTab === "preview"
-              ? "bg-stone-900 text-white"
-              : "bg-white text-stone-700 border border-stone-200"
-          }`}
-        >
-          Preview
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobileTab("code")}
-          className={`flex-1 py-1.5 rounded-md text-xs font-medium transition ${
-            mobileTab === "code"
-              ? "bg-stone-900 text-white"
-              : "bg-white text-stone-700 border border-stone-200"
-          }`}
-        >
-          Code
-        </button>
-      </div>
 
       <main
         ref={mainRef}
@@ -627,6 +609,71 @@ export function App() {
       <OnboardingTour open={tourOpen} onClose={closeTour} />
 
       <StarToast open={starToastOpen} onDismiss={() => setStarToastOpen(false)} />
+
+      <MobileStyleSheet
+        open={styleSheetOpen}
+        onClose={() => setStyleSheetOpen(false)}
+        selectedTheme={selectedTheme}
+        onSelectTheme={setThemeId}
+        selectedFont={selectedFont}
+        onSelectFont={setFontId}
+        exportScale={exportScale}
+        onSelectScale={setExportScale}
+        layoutEngine={layoutEngine}
+        onSelectLayout={setLayoutEngine}
+        legendEnabled={legend.enabled}
+        legendCount={legend.items.length}
+        onOpenLegend={() => setLegendOpen(true)}
+      />
+
+      <MobileExportSheet
+        open={exportSheetOpen}
+        onClose={() => setExportSheetOpen(false)}
+        exportScale={exportScale}
+        pngCopied={pngCopied}
+        shareCopied={shareCopied}
+        onShareImage={() => {
+          if (displaySvg) {
+            void sharePngImage(displaySvg, title, exportScale);
+            maybeShowStarToast();
+          }
+        }}
+        onCopyPng={() => void handleCopyPng()}
+        onExportPngWhite={() => {
+          if (displaySvg) {
+            void downloadPng(displaySvg, title, exportScale, "white");
+            maybeShowStarToast();
+          }
+        }}
+        onExportPngTransparent={() => {
+          if (displaySvg) {
+            void downloadPng(displaySvg, title, exportScale, "transparent");
+            maybeShowStarToast();
+          }
+        }}
+        onExportSvg={() => {
+          if (displaySvg) {
+            downloadSvg(displaySvg, title);
+            maybeShowStarToast();
+          }
+        }}
+        onExportMmd={() => downloadMmd(code, title)}
+        onPrintPdf={() => window.print()}
+        onShareLink={handleShareLink}
+        onOpenLatex={() => setLatexOpen(true)}
+        onCopyMarkdown={() => {
+          void navigator.clipboard.writeText(`\`\`\`mermaid\n${code.trimEnd()}\n\`\`\``);
+        }}
+      />
+
+      <MobileBottomNav
+        activeTab={mobileTab}
+        onSelectTab={setMobileTab}
+        onOpenTemplates={() => setTemplatesOpen(true)}
+        onOpenStyle={() => setStyleSheetOpen(true)}
+        onOpenExport={() => setExportSheetOpen(true)}
+        legendActive={legend.enabled && legend.items.length > 0}
+      />
     </div>
   );
 }

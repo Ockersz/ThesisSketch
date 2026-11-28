@@ -118,8 +118,8 @@ export const LegendModal: React.FC<LegendModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-stone-950/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-xl border border-stone-200 w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-stone-950/40 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-white rounded-t-2xl sm:rounded-xl shadow-xl border border-stone-200 w-full max-w-2xl max-h-[90dvh] sm:max-h-[86vh] flex flex-col overflow-hidden">
         <div className="px-5 py-3.5 bg-[#F7F6F3] border-b border-stone-200 flex items-center justify-between gap-4">
           <div>
             <h2 className="text-base font-semibold text-stone-900">Diagram legend</h2>
@@ -197,44 +197,55 @@ export const LegendModal: React.FC<LegendModalProps> = ({
             {legend.items.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center gap-2 bg-white p-2 rounded-lg border border-stone-200"
+                className="flex flex-col sm:flex-row sm:items-center gap-2 bg-white p-2.5 sm:p-2 rounded-lg border border-stone-200"
               >
-                <LegendSymbolPreview kind={item.kind} color={item.color} />
+                <div className="flex items-center gap-2">
+                  <LegendSymbolPreview kind={item.kind} color={item.color} />
 
-                <select
-                  aria-label="Legend symbol type"
-                  value={item.kind}
-                  onChange={(e) => updateItem(item.id, { kind: e.target.value as LegendItemKind })}
-                  className="px-2 py-1 rounded border border-stone-200 bg-[#FAF9F7] text-xs text-stone-700 outline-none"
-                >
-                  {KIND_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                  <select
+                    aria-label="Legend symbol type"
+                    value={item.kind}
+                    onChange={(e) => updateItem(item.id, { kind: e.target.value as LegendItemKind })}
+                    className="flex-1 sm:flex-initial px-2 py-1.5 sm:py-1 rounded border border-stone-200 bg-[#FAF9F7] text-xs text-stone-700 outline-none"
+                  >
+                    {KIND_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
 
-                <input
-                  type="color"
-                  aria-label="Legend symbol color"
-                  value={item.color}
-                  onChange={(e) => updateItem(item.id, { color: e.target.value })}
-                  className="w-7 h-7 p-0.5 rounded border border-stone-200 bg-white cursor-pointer shrink-0"
-                />
+                  <input
+                    type="color"
+                    aria-label="Legend symbol color"
+                    value={item.color}
+                    onChange={(e) => updateItem(item.id, { color: e.target.value })}
+                    className="w-8 h-8 sm:w-7 sm:h-7 p-0.5 rounded border border-stone-200 bg-white cursor-pointer shrink-0"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => removeItem(item.id)}
+                    aria-label="Remove legend item"
+                    className="sm:hidden p-1.5 rounded hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition ml-auto"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
 
                 <input
                   type="text"
                   value={item.label}
                   onChange={(e) => updateItem(item.id, { label: e.target.value })}
                   placeholder="Describe what this line or color means..."
-                  className="flex-1 min-w-0 px-2.5 py-1 rounded border border-stone-200 bg-[#FAF9F7] text-xs text-stone-800 outline-none focus:border-stone-400"
+                  className="w-full sm:flex-1 min-w-0 px-2.5 py-1.5 sm:py-1 rounded border border-stone-200 bg-[#FAF9F7] text-xs text-stone-800 outline-none focus:border-stone-400"
                 />
 
                 <button
                   type="button"
                   onClick={() => removeItem(item.id)}
                   aria-label="Remove legend item"
-                  className="p-1.5 rounded hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition"
+                  className="hidden sm:inline-flex p-1.5 rounded hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

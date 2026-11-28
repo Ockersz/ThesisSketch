@@ -39,16 +39,16 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-stone-950/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-xl border border-stone-200 w-full max-w-5xl max-h-[86vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-stone-950/40 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-white rounded-t-2xl sm:rounded-xl shadow-xl border border-stone-200 w-full max-w-5xl max-h-[90dvh] sm:max-h-[86vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-5 py-3.5 bg-[#F7F6F3] border-b border-stone-200 flex items-center justify-between gap-4">
+        <div className="px-4 sm:px-5 py-3.5 bg-[#F7F6F3] border-b border-stone-200 flex items-center justify-between gap-4">
           <div>
             <h2 className="text-base font-semibold text-stone-900">
               Starter templates ({DIAGRAM_TEMPLATES.length})
             </h2>
             <p className="text-xs text-stone-500 mt-0.5">
-              Choose a template by report section or diagram type, then edit the code on the left.
+              Choose a template by report section or diagram type, then edit the Mermaid code.
             </p>
           </div>
           <button
@@ -74,7 +74,7 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
             />
           </div>
 
-          <div className="flex items-center gap-1 flex-wrap">
+          <div className="flex items-center gap-1 flex-nowrap overflow-x-auto no-scrollbar lg:flex-wrap">
             {(["All", ...TEMPLATE_CATEGORIES] as const).map((cat) => {
               const active = category === cat;
               return (
@@ -82,7 +82,7 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
                   key={cat}
                   type="button"
                   onClick={() => setCategory(cat)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-medium transition ${
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium shrink-0 transition ${
                     active
                       ? "bg-stone-900 text-white"
                       : "bg-[#F7F6F3] hover:bg-stone-200/70 text-stone-700 border border-stone-200"

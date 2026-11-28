@@ -8,6 +8,15 @@
     background-image: radial-gradient(#d6d3d1 1px, transparent 1px);
     background-size: 20px 20px;
   }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Subtle neutral scrollbars */

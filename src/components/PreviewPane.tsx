@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Expand, Grid, HelpCircle, ListChecks, Maximize2, Minimize2, ZoomIn, ZoomOut } from "lucide-react";
 import { ACADEMIC_THEMES, AcademicTheme, FONT_CHOICES, FontChoice } from "../data/themes";
 import type { LayoutEngine } from "../App";
@@ -41,6 +41,26 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
   const [showGrid, setShowGrid] = useState(true);
   const [fullscreen, setFullscreen] = useState(false);
 
+  const touchStateRef = useRef<{
+    mode: "none" | "pan" | "pinch";
+    startX: number;
+    startY: number;
+    originPanX: number;
+    originPanY: number;
+    startDist: number;
+    originZoom: number;
+    lastTapAt: number;
+  }>({
+    mode: "none",
+    startX: 0,
+    startY: 0,
+    originPanX: 0,
+    originPanY: 0,
+    startDist: 0,
+    originZoom: 1,
+    lastTapAt: 0,
+  });
+
   useEffect(() => {
     if (!fullscreen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -75,6 +95,54 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
     setPan({ x: 0, y: 0 });
   };
 
+  const getTouchDist = (t1: React.Touch, t2: React.Touch) =>
+    Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length === 1) {
+      const now = Date.now();
+      if (now - touchStateRef.current.lastTapAt < 280) {
+        resetView();
+        touchStateRef.current.lastTapAt = 0;
+        return;
+      }
+      touchStateRef.current.lastTapAt = now;
+      touchStateRef.current.mode = "pan";
+      touchStateRef.current.startX = e.touches[0].clientX;
+      touchStateRef.current.startY = e.touches[0].clientY;
+      touchStateRef.current.originPanX = pan.x;
+      touchStateRef.current.originPanY = pan.y;
+    } else if (e.touches.length === 2) {
+      touchStateRef.current.mode = "pinch";
+      touchStateRef.current.startDist = getTouchDist(e.touches[0], e.touches[1]);
+      touchStateRef.current.originZoom = zoom;
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (touchStateRef.current.mode === "pan" && e.touches.length === 1) {
+      const dx = e.touches[0].clientX - touchStateRef.current.startX;
+      const dy = e.touches[0].clientY - touchStateRef.current.startY;
+      setPan({
+        x: touchStateRef.current.originPanX + dx,
+        y: touchStateRef.current.originPanY + dy,
+      });
+    } else if (touchStateRef.current.mode === "pinch" && e.touches.length === 2) {
+      const dist = getTouchDist(e.touches[0], e.touches[1]);
+      if (touchStateRef.current.startDist > 0) {
+        const nextZoom =
+          touchStateRef.current.originZoom * (dist / touchStateRef.current.startDist);
+        setZoom(Math.min(4, Math.max(0.25, +nextZoom.toFixed(2))));
+      }
+    }
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (e.touches.length === 0) {
+      touchStateRef.current.mode = "none";
+    }
+  };
+
   return (
     <section
       className={
@@ -83,10 +151,10 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
           : "flex flex-col h-full bg-white relative overflow-hidden"
       }
     >
-      {/* Top Styling Bar */}
+      {/* Top Styling Bar (Desktop only; mobile uses Style bottom sheet) */}
       <div
         data-tour="style-bar"
-        className="no-print px-3 py-1.5 bg-[#F7F6F3] border-b border-stone-200 flex items-center justify-between gap-2 flex-wrap z-10"
+        className="no-print hidden lg:flex px-3 py-1.5 bg-[#F7F6F3] border-b border-stone-200 items-center justify-between gap-2 flex-wrap z-10"
       >
         <div className="flex items-center gap-1 flex-wrap">
           <span className="text-[11px] font-medium text-stone-500 mr-1">Theme:</span>
@@ -178,7 +246,10 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
         onWheel={handleWheel}
-        className={`flex-1 relative overflow-hidden flex items-center justify-center select-none ${
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        className={`flex-1 relative overflow-hidden flex items-center justify-center select-none touch-none ${
           showGrid ? "dot-grid" : "bg-white"
         } ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
       >
@@ -254,11 +325,11 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
           >
             {fullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Expand className="w-3.5 h-3.5" />}
           </button>
-          <div className="w-px h-4 bg-stone-300 mx-0.5" />
+          <div className="w-px h-4 bg-stone-300 mx-0.5 hidden lg:block" />
           <button
             type="button"
             onClick={onOpenHelp}
-            className="p-1.5 rounded hover:bg-stone-200/70 text-stone-700"
+            className="hidden lg:inline-flex p-1.5 rounded hover:bg-stone-200/70 text-stone-700"
             title="Keyboard shortcuts & guide (?)"
           >
             <HelpCircle className="w-3.5 h-3.5" />

@@ -22,8 +22,8 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({ open, onClose }) =
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-stone-950/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-xl border border-stone-200 w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-stone-950/40 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-white rounded-t-2xl sm:rounded-xl shadow-xl border border-stone-200 w-full max-w-2xl max-h-[90dvh] sm:max-h-[86vh] flex flex-col overflow-hidden">
         <div className="px-5 py-3.5 bg-[#F7F6F3] border-b border-stone-200 flex items-center justify-between gap-4">
           <div>
             <h2 className="text-base font-semibold text-stone-900">
@@ -82,11 +82,11 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({ open, onClose }) =
             </pre>
           </div>
 
-          <div className="flex items-center justify-between pt-1">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
             <span className="text-[11px] text-stone-500">
-              Paste the Mermaid block into the left editor and apply the Theme / Layout settings the AI recommends.
+              Paste the Mermaid block into the Code editor and apply the recommended Theme / Layout.
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-end gap-2 shrink-0">
               <button
                 type="button"
                 onClick={onClose}

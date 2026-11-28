@@ -150,6 +150,32 @@ export async function copyPngToClipboard(
   return "downloaded";
 }
 
+export async function sharePngImage(
+  svgString: string,
+  title: string,
+  scale: 2 | 3 | 4 = 3
+): Promise<"shared" | "downloaded"> {
+  const blob = await renderSvgToPngBlob(svgString, scale, "white");
+  const filename = `${sanitizeFilename(title)}.png`;
+  const file = new File([blob], filename, { type: "image/png" });
+  if (
+    typeof navigator !== "undefined" &&
+    typeof navigator.share === "function" &&
+    navigator.canShare?.({ files: [file] })
+  ) {
+    try {
+      await navigator.share({ files: [file], title: title || "ThesisSketch diagram" });
+      return "shared";
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") {
+        return "shared";
+      }
+    }
+  }
+  triggerDownload(blob, filename);
+  return "downloaded";
+}
+
 export function getMermaidDocsUrl(code: string): string {
   const firstLine = code.trim().split(/\s+/)[0]?.toLowerCase() || "";
   if (firstLine.startsWith("architecture-beta")) {

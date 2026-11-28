@@ -77,7 +77,65 @@ export const Header: React.FC<HeaderProps> = ({
   const dpiLabel = exportScale === 3 ? "300 DPI" : exportScale === 4 ? "400 DPI" : "200 DPI";
 
   return (
-    <header className="no-print h-12 bg-[#F7F6F3] text-stone-900 border-b border-stone-200 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-30">
+    <>
+      {/* Dedicated Slim Mobile Header (< lg) */}
+      <header className="no-print flex lg:hidden h-12 bg-[#F7F6F3] text-stone-900 border-b border-stone-200 px-3 items-center justify-between gap-2 shrink-0 z-30">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 32 32"
+            aria-hidden="true"
+            className="shrink-0"
+          >
+            <rect width="32" height="32" rx="6" fill="#18181B" />
+            <path
+              d="M9 10h14M16 10v12M10 22h12"
+              stroke="#FAFAF9"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </svg>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => onTitleChange(e.target.value)}
+            aria-label="Diagram title"
+            className="flex-1 min-w-0 bg-transparent focus:bg-white text-sm font-medium text-stone-800 px-2 py-1 rounded-md border border-transparent focus:border-stone-300 outline-none truncate transition"
+            placeholder="Untitled diagram"
+          />
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenAiPrompt}
+            title="Copy AI Prompt"
+            aria-label="AI Prompt"
+            className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-md bg-white hover:bg-stone-100 text-stone-700 text-xs font-medium border border-stone-200 transition"
+          >
+            <FileText className="w-4 h-4 text-stone-600" />
+            <span>AI</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenSaved}
+            title="Saved drafts"
+            aria-label="Saved drafts"
+            className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-md bg-white hover:bg-stone-100 text-stone-700 text-xs font-medium border border-stone-200 transition"
+          >
+            <Bookmark className="w-4 h-4 text-stone-600" />
+            {savedCount > 0 && (
+              <span className="text-[11px] font-mono text-stone-500 tabular-nums">
+                {savedCount}
+              </span>
+            )}
+          </button>
+        </div>
+      </header>
+
+      {/* Desktop Header (lg+) */}
+      <header className="no-print hidden lg:flex h-12 bg-[#F7F6F3] text-stone-900 border-b border-stone-200 px-3 sm:px-4 items-center justify-between gap-2 shrink-0 z-30">
       {/* Left: Geometric mark + Diagram Title */}
       <div className="flex items-center gap-2.5 min-w-0">
         <div className="flex items-center gap-2 shrink-0">
@@ -341,5 +399,6 @@ export const Header: React.FC<HeaderProps> = ({
         </a>
       </div>
     </header>
+    </>
   );
 };

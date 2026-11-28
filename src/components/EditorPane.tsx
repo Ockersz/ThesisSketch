@@ -1,5 +1,15 @@
-import React, { useRef } from "react";
-import { AlertCircle, Boxes, ExternalLink, Plus, RefreshCw, RotateCcw, Save } from "lucide-react";
+import React, { useRef, useState } from "react";
+import {
+  AlertCircle,
+  Boxes,
+  ClipboardPaste,
+  ExternalLink,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Save,
+  WrapText,
+} from "lucide-react";
 import { ICON_CATALOG } from "../data/iconPack";
 import { getMermaidDocsUrl } from "../utils/exportDiagram";
 
@@ -47,6 +57,9 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
 }) => {
   const gutterRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [softWrap, setSoftWrap] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth < 1024 : false
+  );
 
   const lineCount = Math.max(1, code.split("\n").length);
   const docsUrl = getMermaidDocsUrl(code);
@@ -78,6 +91,18 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
     ta.scrollTop = Math.max(0, targetIdx * lineHeight - ta.clientHeight / 3);
   };
 
+  const handlePasteReplace = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text && text.trim()) {
+        onChange(text);
+        textareaRef.current?.focus();
+      }
+    } catch {
+      textareaRef.current?.focus();
+    }
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Tab") {
       e.preventDefault();
@@ -97,16 +122,25 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
       data-tour="editor"
       className="flex flex-col h-full bg-[#FAF9F7] text-stone-800"
     >
-      {/* Editor Toolbar */}
-      <div className="px-3 py-1.5 bg-[#F3F2EE] border-b border-stone-200 flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-1 flex-wrap">
-          <span className="text-[11px] font-medium text-stone-500 mr-1">Insert:</span>
+      {/* Editor Toolbar (Single horizontal-scroll strip on mobile, wrapped on desktop) */}
+      <div className="px-2.5 lg:px-3 py-1.5 bg-[#F3F2EE] border-b border-stone-200 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar flex-nowrap lg:flex-wrap">
+        <div className="flex items-center gap-1 flex-nowrap lg:flex-wrap shrink-0">
+          <span className="hidden lg:inline text-[11px] font-medium text-stone-500 mr-1">Insert:</span>
+          <button
+            type="button"
+            onClick={() => void handlePasteReplace()}
+            title="Paste Mermaid code from clipboard"
+            className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-stone-900 text-white text-xs font-medium shrink-0 transition"
+          >
+            <ClipboardPaste className="w-3 h-3" />
+            <span>Paste</span>
+          </button>
           {SNIPPETS.map((s) => (
             <button
               key={s.label}
               type="button"
               onClick={() => insertSnippet(s.text)}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white hover:bg-stone-100 text-stone-700 text-xs font-medium border border-stone-200 transition"
+              className="inline-flex items-center gap-1 px-2 py-1.5 lg:py-1 rounded bg-white hover:bg-stone-100 text-stone-700 text-xs font-medium border border-stone-200 shrink-0 transition"
             >
               <Plus className="w-3 h-3 text-stone-500" />
               {s.label}
@@ -116,7 +150,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
             type="button"
             onClick={onOpenIcons}
             title="Insert AWS, GCP, Database, DevOps, or SaaS icon"
-            className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-white hover:bg-stone-100 text-stone-800 text-xs font-medium border border-stone-200 transition"
+            className="inline-flex items-center gap-1.5 px-2 py-1.5 lg:py-1 rounded bg-white hover:bg-stone-100 text-stone-800 text-xs font-medium border border-stone-200 shrink-0 transition"
           >
             <Boxes className="w-3 h-3 text-stone-600" />
             <span>Icons</span>
@@ -126,13 +160,27 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setSoftWrap((w) => !w)}
+            title="Toggle line wrapping"
+            className={`inline-flex items-center gap-1 px-2 py-1.5 lg:py-1 rounded text-xs font-medium border transition ${
+              softWrap
+                ? "bg-stone-900 text-white border-stone-900"
+                : "bg-white hover:bg-stone-100 text-stone-600 border-stone-200"
+            }`}
+          >
+            <WrapText className="w-3 h-3" />
+            <span className="hidden sm:inline">Wrap</span>
+          </button>
+
           <a
             href={docsUrl}
             target="_blank"
             rel="noopener noreferrer"
             title="Open Mermaid syntax reference for this diagram type"
-            className="inline-flex items-center gap-1 px-2 py-1 rounded hover:bg-stone-200/70 text-stone-500 hover:text-stone-800 text-xs transition"
+            className="hidden lg:inline-flex items-center gap-1 px-2 py-1 rounded hover:bg-stone-200/70 text-stone-500 hover:text-stone-800 text-xs transition"
           >
             <span>Syntax docs</span>
             <ExternalLink className="w-3 h-3" />
@@ -142,7 +190,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
             type="button"
             onClick={onSaveLocal}
             title="Save draft to browser storage (Ctrl+S)"
-            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white hover:bg-stone-100 text-xs font-medium border border-stone-200 text-stone-700 transition"
+            className="inline-flex items-center gap-1 px-2 py-1.5 lg:py-1 rounded bg-white hover:bg-stone-100 text-xs font-medium border border-stone-200 text-stone-700 transition"
           >
             <Save className="w-3 h-3 text-stone-500" />
             <span>{justSaved ? "Saved" : "Save"}</span>
@@ -152,7 +200,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
             type="button"
             onClick={onResetToTemplate}
             title="Reset code to starter template"
-            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white hover:bg-stone-100 text-xs font-medium border border-stone-200 text-stone-600 transition"
+            className="inline-flex items-center gap-1 px-2 py-1.5 lg:py-1 rounded bg-white hover:bg-stone-100 text-xs font-medium border border-stone-200 text-stone-600 transition"
           >
             <RotateCcw className="w-3 h-3" />
             <span className="hidden sm:inline">Reset</span>
@@ -165,7 +213,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
         <div
           ref={gutterRef}
           aria-hidden="true"
-          className="w-10 py-3 pr-2 text-right font-mono text-xs leading-6 text-stone-400 bg-[#F3F2EE]/70 border-r border-stone-200 select-none overflow-hidden shrink-0 tabular-nums"
+          className="w-8 lg:w-10 py-3 pr-1.5 lg:pr-2 text-right font-mono text-xs leading-6 text-stone-400 bg-[#F3F2EE]/70 border-r border-stone-200 select-none overflow-hidden shrink-0 tabular-nums"
         >
           {Array.from({ length: lineCount }, (_, idx) => {
             const num = idx + 1;
@@ -189,7 +237,9 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           onKeyDown={handleKeyDown}
           spellCheck={false}
           aria-label="Mermaid diagram editor"
-          className="flex-1 w-full h-full p-3 bg-transparent text-stone-800 font-mono text-xs sm:text-[13px] leading-6 resize-none outline-none overflow-auto whitespace-pre"
+          className={`flex-1 w-full h-full p-3 bg-transparent text-stone-800 font-mono text-[16px] lg:text-[13px] leading-6 resize-none outline-none overflow-auto ${
+            softWrap ? "whitespace-pre-wrap break-words" : "whitespace-pre"
+          }`}
           placeholder="Write or paste Mermaid diagram syntax here..."
         />
       </div>
