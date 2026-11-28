@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Grid, HelpCircle, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
+import { Grid, HelpCircle, ListChecks, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import { ACADEMIC_THEMES, AcademicTheme, FONT_CHOICES, FontChoice } from "../data/themes";
 import type { LayoutEngine } from "../App";
 
@@ -13,6 +13,9 @@ interface PreviewPaneProps {
   onSelectScale: (scale: 2 | 3 | 4) => void;
   layoutEngine: LayoutEngine;
   onSelectLayout: (layout: LayoutEngine) => void;
+  legendEnabled: boolean;
+  legendCount: number;
+  onOpenLegend: () => void;
   onOpenHelp: () => void;
 }
 
@@ -26,6 +29,9 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
   onSelectScale,
   layoutEngine,
   onSelectLayout,
+  legendEnabled,
+  legendCount,
+  onOpenLegend,
   onOpenHelp,
 }) => {
   const [zoom, setZoom] = useState(1);
@@ -93,6 +99,25 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
         </div>
 
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onOpenLegend}
+            title="Add a legend for line styles and colors"
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition ${
+              legendEnabled && legendCount > 0
+                ? "bg-stone-900 text-white border-stone-900"
+                : "bg-white hover:bg-stone-100 text-stone-700 border-stone-200"
+            }`}
+          >
+            <ListChecks className="w-3.5 h-3.5" />
+            <span>Legend</span>
+            {legendEnabled && legendCount > 0 && (
+              <span className="px-1 py-px rounded bg-white/20 text-[10px] tabular-nums">
+                {legendCount}
+              </span>
+            )}
+          </button>
+
           <select
             aria-label="Layout engine"
             value={layoutEngine}

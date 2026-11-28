@@ -16,6 +16,7 @@ import {
   IconPickerModal,
 } from "./components/IconPickerModal";
 import { AiPromptModal } from "./components/AiPromptModal";
+import { LegendModal } from "./components/LegendModal";
 import { CLOUD_ICON_PACK, CloudIconEntry } from "./data/iconPack";
 import { DIAGRAM_TEMPLATES, DiagramTemplate } from "./data/templates";
 import { ACADEMIC_THEMES, AcademicTheme, FONT_CHOICES, FontChoice } from "./data/themes";
@@ -28,6 +29,11 @@ import {
   encodeStateToHash,
 } from "./utils/exportDiagram";
 import { hydrateMissingIcons } from "./utils/hydrateIcons";
+import {
+  composeSvgWithLegend,
+  DEFAULT_LEGEND,
+  LegendConfig,
+} from "./utils/legendSvg";
 
 const STORAGE_SAVED_KEY = "thesissketch_saved_v1";
 const STORAGE_TOUR_KEY = "thesissketch_tour_done_v1";
@@ -65,6 +71,9 @@ export function App() {
   );
   const [exportScale, setExportScale] = useState<2 | 3 | 4>(3);
   const [layoutEngine, setLayoutEngine] = useState<LayoutEngine>("dagre");
+  const [legend, setLegend] = useState<LegendConfig>(
+    initialShared?.legend || DEFAULT_LEGEND
+  );
 
   const [splitPercent, setSplitPercent] = useState<number>(42);
   const [resizing, setResizing] = useState<boolean>(false);
@@ -74,6 +83,7 @@ export function App() {
   const [templatesOpen, setTemplatesOpen] = useState<boolean>(false);
   const [iconsOpen, setIconsOpen] = useState<boolean>(false);
   const [aiPromptOpen, setAiPromptOpen] = useState<boolean>(false);
+  const [legendOpen, setLegendOpen] = useState<boolean>(false);
   const [latexOpen, setLatexOpen] = useState<boolean>(false);
   const [savedOpen, setSavedOpen] = useState<boolean>(false);
   const [helpOpen, setHelpOpen] = useState<boolean>(false);
@@ -110,6 +120,10 @@ export function App() {
   const selectedFont = useMemo(
     () => FONT_CHOICES.find((f) => f.id === fontId) || FONT_CHOICES[0],
     [fontId]
+  );
+  const displaySvg = useMemo(
+    () => composeSvgWithLegend(svg, legend, selectedFont.cssFamily),
+    [svg, legend, selectedFont.cssFamily]
   );
 
   const persistSaved = useCallback((next: SavedDiagram[]) => {
@@ -211,21 +225,22 @@ export function App() {
       themeId,
       fontId,
       code,
+      legend,
       updatedAt: new Date().toISOString(),
     };
     const filtered = savedItems.filter((item) => item.title !== entry.title);
     persistSaved([entry, ...filtered].slice(0, 30));
     setJustSaved(true);
     setTimeout(() => setJustSaved(false), 1600);
-  }, [title, caption, themeId, fontId, code, savedItems, persistSaved]);
+  }, [title, caption, themeId, fontId, code, legend, savedItems, persistSaved]);
 
   const handleCopyPng = useCallback(async () => {
-    if (!svg) return;
-    await copyPngToClipboard(svg, title, exportScale, "white");
+    if (!displaySvg) return;
+    await copyPngToClipboard(displaySvg, title, exportScale, "white");
     setPngCopied(true);
     setTimeout(() => setPngCopied(false), 1800);
     maybeShowStarToast();
-  }, [svg, title, exportScale, maybeShowStarToast]);
+  }, [displaySvg, title, exportScale, maybeShowStarToast]);
 
   // Global keyboard shortcuts
   useEffect(() => {
@@ -301,7 +316,7 @@ export function App() {
   };
 
   const handleShareLink = async () => {
-    const hash = encodeStateToHash({ title, caption, themeId, fontId, code });
+    const hash = encodeStateToHash({ title, caption, themeId, fontId, code, legend });
     const url = `${window.location.origin}${window.location.pathname}${hash}`;
     window.history.replaceState(null, "", hash);
     await navigator.clipboard.writeText(url);
@@ -325,20 +340,20 @@ export function App() {
         onCopyPng={() => void handleCopyPng()}
         pngCopied={pngCopied}
         onExportPngWhite={() => {
-          if (svg) {
-            void downloadPng(svg, title, exportScale, "white");
+          if (displaySvg) {
+            void downloadPng(displaySvg, title, exportScale, "white");
             maybeShowStarToast();
           }
         }}
         onExportPngTransparent={() => {
-          if (svg) {
-            void downloadPng(svg, title, exportScale, "transparent");
+          if (displaySvg) {
+            void downloadPng(displaySvg, title, exportScale, "transparent");
             maybeShowStarToast();
           }
         }}
         onExportSvg={() => {
-          if (svg) {
-            downloadSvg(svg, title);
+          if (displaySvg) {
+            downloadSvg(displaySvg, title);
             maybeShowStarToast();
           }
         }}
@@ -386,7 +401,7 @@ export function App() {
 
         <div className="flex-1 min-w-0 min-h-0 h-full">
           <PreviewPane
-            svg={svg}
+            svg={displaySvg}
             selectedTheme={selectedTheme}
             onSelectTheme={setThemeId}
             selectedFont={selectedFont}
@@ -395,6 +410,9 @@ export function App() {
             onSelectScale={setExportScale}
             layoutEngine={layoutEngine}
             onSelectLayout={setLayoutEngine}
+            legendEnabled={legend.enabled}
+            legendCount={legend.items.length}
+            onOpenLegend={() => setLegendOpen(true)}
             onOpenHelp={() => setHelpOpen(true)}
           />
         </div>
@@ -419,6 +437,14 @@ export function App() {
         onClose={() => setAiPromptOpen(false)}
       />
 
+      <LegendModal
+        open={legendOpen}
+        onClose={() => setLegendOpen(false)}
+        legend={legend}
+        onChange={setLegend}
+        currentCode={code}
+      />
+
       <LatexModal
         open={latexOpen}
         onClose={() => setLatexOpen(false)}
@@ -439,6 +465,7 @@ export function App() {
           setThemeId((item.themeId as AcademicTheme["id"]) || "academic-blue");
           setFontId((item.fontId as FontChoice["id"]) || "sans");
           setCode(item.code);
+          setLegend(item.legend || DEFAULT_LEGEND);
         }}
         onDelete={(id) => persistSaved(savedItems.filter((item) => item.id !== id))}
         onImportMmd={(importedTitle, importedCode) => {

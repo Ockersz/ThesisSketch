@@ -188,12 +188,15 @@ export function buildLatexSnippet(
 \\end{figure}`;
 }
 
+import type { LegendConfig } from "./legendSvg";
+
 export interface ShareableDiagramState {
   title: string;
   caption: string;
   themeId: string;
   fontId: string;
   code: string;
+  legend?: LegendConfig;
 }
 
 export function encodeStateToHash(state: ShareableDiagramState): string {
@@ -226,6 +229,7 @@ export function decodeStateFromHash(hash: string): ShareableDiagramState | null 
         themeId: parsed.themeId || "academic-blue",
         fontId: parsed.fontId || "sans",
         code: parsed.code,
+        legend: parsed.legend,
       };
     }
     return null;

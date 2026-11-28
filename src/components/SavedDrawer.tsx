@@ -1,5 +1,6 @@
 import React, { useRef } from "react";
 import { FolderOpen, PlusCircle, Trash2, Upload, X } from "lucide-react";
+import type { LegendConfig } from "../utils/legendSvg";
 
 export interface SavedDiagram {
   id: string;
@@ -8,6 +9,7 @@ export interface SavedDiagram {
   themeId: string;
   fontId: string;
   code: string;
+  legend?: LegendConfig;
   updatedAt: string;
 }
 
