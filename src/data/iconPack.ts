@@ -5,7 +5,8 @@ export type IconCategory =
   | "DevOps & Infra"
   | "Databases & Queues"
   | "AI & SaaS"
-  | "Frameworks & Languages";
+  | "Frameworks & Languages"
+  | "UML";
 
 export interface CloudIconEntry {
   id: string;
@@ -23,6 +24,7 @@ export const ICON_CATEGORIES: IconCategory[] = [
   "Databases & Queues",
   "AI & SaaS",
   "Frameworks & Languages",
+  "UML",
 ];
 
 // Built-in Mermaid architecture-beta generic icons (no logos: prefix needed)
@@ -474,6 +476,16 @@ export const CLOUD_ICON_PACK = {
   },
   "dotnet": {
     "body": "<path fill=\"#512bd4\" d=\"M0 0h256v256H0z\"/><path fill=\"#fff\" d=\"M45.627 163.555q-2.715 0-4.615-1.809q-1.9-1.856-1.901-4.408q0-2.598 1.9-4.454q1.901-1.856 4.616-1.856q2.76 0 4.661 1.856q1.946 1.856 1.946 4.454q0 2.551-1.946 4.408q-1.9 1.81-4.66 1.81m72.361-1.02h-11.765L75.225 113.63a22 22 0 0 1-1.946-3.85h-.272l.047.305l.043.35l.04.393l.038.436l.049.736l.042.832l.035.93l.028 1.028l.02 1.125l.01.805l.01 2.2v43.614H62.961V96h12.535l29.957 47.743l.74 1.169l.477.768l.408.675l.34.583l.19.338l.16.296l.13.255h.18l-.034-.21l-.064-.45l-.06-.493l-.053-.537l-.024-.285l-.046-.602l-.04-.645l-.035-.69l-.042-1.114l-.03-1.212l-.018-1.31l-.006-1.407V96h10.362zm50.685 0h-36.428V96h34.98v9.373h-24.21v18.837h22.31v9.326h-22.31v19.673h25.658zm51.772-57.162H201.8v57.162h-10.77v-57.162h-18.6V96h48.014z\"/>"
+  },
+  "uml-actor": {
+    "width": 64,
+    "height": 64,
+    "body": "<circle cx=\"32\" cy=\"12\" r=\"8\" fill=\"none\" stroke=\"#1e293b\" stroke-width=\"3\"/><line x1=\"32\" y1=\"20\" x2=\"32\" y2=\"41\" stroke=\"#1e293b\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"15\" y1=\"28\" x2=\"49\" y2=\"28\" stroke=\"#1e293b\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"32\" y1=\"41\" x2=\"19\" y2=\"57\" stroke=\"#1e293b\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"32\" y1=\"41\" x2=\"45\" y2=\"57\" stroke=\"#1e293b\" stroke-width=\"3\" stroke-linecap=\"round\"/>"
+  },
+  "uml-database": {
+    "width": 64,
+    "height": 64,
+    "body": "<ellipse cx=\"32\" cy=\"14\" rx=\"18\" ry=\"7\" fill=\"#f8fafc\" stroke=\"#1e293b\" stroke-width=\"2.8\"/><path d=\"M14 14v36c0 3.87 8.06 7 18 7s18-3.13 18-7V14\" fill=\"#f8fafc\" stroke=\"#1e293b\" stroke-width=\"2.8\"/><path d=\"M14 26c0 3.87 8.06 7 18 7s18-3.13 18-7\" fill=\"none\" stroke=\"#1e293b\" stroke-width=\"2.4\"/><path d=\"M14 38c0 3.87 8.06 7 18 7s18-3.13 18-7\" fill=\"none\" stroke=\"#1e293b\" stroke-width=\"2.4\"/>"
   }
 },
 };
@@ -1438,5 +1450,21 @@ export const ICON_CATALOG: CloudIconEntry[] = [
     "width": 256,
     "height": 256,
     "body": "<path fill=\"#512bd4\" d=\"M0 0h256v256H0z\"/><path fill=\"#fff\" d=\"M45.627 163.555q-2.715 0-4.615-1.809q-1.9-1.856-1.901-4.408q0-2.598 1.9-4.454q1.901-1.856 4.616-1.856q2.76 0 4.661 1.856q1.946 1.856 1.946 4.454q0 2.551-1.946 4.408q-1.9 1.81-4.66 1.81m72.361-1.02h-11.765L75.225 113.63a22 22 0 0 1-1.946-3.85h-.272l.047.305l.043.35l.04.393l.038.436l.049.736l.042.832l.035.93l.028 1.028l.02 1.125l.01.805l.01 2.2v43.614H62.961V96h12.535l29.957 47.743l.74 1.169l.477.768l.408.675l.34.583l.19.338l.16.296l.13.255h.18l-.034-.21l-.064-.45l-.06-.493l-.053-.537l-.024-.285l-.046-.602l-.04-.645l-.035-.69l-.042-1.114l-.03-1.212l-.018-1.31l-.006-1.407V96h10.362zm50.685 0h-36.428V96h34.98v9.373h-24.21v18.837h22.31v9.326h-22.31v19.673h25.658zm51.772-57.162H201.8v57.162h-10.77v-57.162h-18.6V96h48.014z\"/>"
+  },
+  {
+    "id": "uml-actor",
+    "label": "UML Actor",
+    "category": "UML",
+    "width": 64,
+    "height": 64,
+    "body": "<circle cx=\"32\" cy=\"12\" r=\"8\" fill=\"none\" stroke=\"#1e293b\" stroke-width=\"3\"/><line x1=\"32\" y1=\"20\" x2=\"32\" y2=\"41\" stroke=\"#1e293b\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"15\" y1=\"28\" x2=\"49\" y2=\"28\" stroke=\"#1e293b\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"32\" y1=\"41\" x2=\"19\" y2=\"57\" stroke=\"#1e293b\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"32\" y1=\"41\" x2=\"45\" y2=\"57\" stroke=\"#1e293b\" stroke-width=\"3\" stroke-linecap=\"round\"/>"
+  },
+  {
+    "id": "uml-database",
+    "label": "UML Database",
+    "category": "UML",
+    "width": 64,
+    "height": 64,
+    "body": "<ellipse cx=\"32\" cy=\"14\" rx=\"18\" ry=\"7\" fill=\"#f8fafc\" stroke=\"#1e293b\" stroke-width=\"2.8\"/><path d=\"M14 14v36c0 3.87 8.06 7 18 7s18-3.13 18-7V14\" fill=\"#f8fafc\" stroke=\"#1e293b\" stroke-width=\"2.8\"/><path d=\"M14 26c0 3.87 8.06 7 18 7s18-3.13 18-7\" fill=\"none\" stroke=\"#1e293b\" stroke-width=\"2.4\"/><path d=\"M14 38c0 3.87 8.06 7 18 7s18-3.13 18-7\" fill=\"none\" stroke=\"#1e293b\" stroke-width=\"2.4\"/>"
   }
 ];

@@ -84,7 +84,7 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({ open, onClose }) =
 
           <div className="flex items-center justify-between pt-1">
             <span className="text-[11px] text-stone-500">
-              Paste the AI output directly into the left code editor.
+              Paste the Mermaid block into the left editor and apply the Theme / Layout settings the AI recommends.
             </span>
             <div className="flex items-center gap-2">
               <button

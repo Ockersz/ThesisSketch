@@ -20,8 +20,8 @@ Live demo: https://ockersz.github.io/ThesisSketch/
 - **33 starter templates**: Covers Proposal & Planning, System Architecture (including complex multi-tier VPC/subnet AWS/GCP/SaaS icon architectures), AI & Machine Learning, UML & Database Schemas, and Testing & Evaluation.
 - **Complex ELK layout engine**: Uses `@mermaid-js/layout-elk` for deeply nested multi-tier architectures (AWS Cloud -> Region -> VPC -> Public/Private/DB Subnets -> ECS/RDS + External APIs) with orthogonal routing and switchable **Standard / Complex (ELK)** layout in the preview bar.
 - **Diagram legend builder**: Click **Legend** in the preview bar to explain solid, dashed, dotted, or thick lines and color/dashed boxes (or auto-detect them from your diagram), baked directly into SVG and high-DPI PNG exports.
-- **Bundled AWS, GCP, DevOps & SaaS icon pack**: Includes 120 offline SVG logos (AWS Route 53, ALB, VPC, EC2, ECS, EKS, Lambda, S3, RDS, Bedrock, Google Cloud, Azure, Terraform, Kubernetes, Docker, PostgreSQL, Redis, Jira, OpenAI, Claude, Stripe, Slack, and more) with a searchable **Icons** picker supporting both `flowchart` icon nodes (`@{ icon: "logos:..." }`) and `architecture-beta` services, plus 1-click Copy ID.
-- **1-click AI Prompt**: Click **AI Prompt** in the header (or copy [`AI_PROMPT.md`](AI_PROMPT.md)) to give ChatGPT, Claude, or Gemini the exact ThesisSketch syntax rules, anti-overlap layout rules, and all 120 bundled icon IDs.
+- **Bundled AWS, GCP, DevOps & SaaS icon pack**: Includes 122 offline SVG logos (AWS Route 53, ALB, VPC, EC2, ECS, EKS, Lambda, S3, RDS, Bedrock, Google Cloud, Azure, Terraform, Kubernetes, Docker, PostgreSQL, Redis, Jira, OpenAI, Claude, Stripe, Slack, plus textbook UML stick-figure Actor and Database icons) with a searchable **Icons** picker supporting both `flowchart` icon nodes (`@{ icon: "logos:..." }`) and `architecture-beta` services, plus 1-click Copy ID.
+- **1-click AI Prompt**: Click **AI Prompt** in the header (or copy [`AI_PROMPT.md`](AI_PROMPT.md)) to give ChatGPT, Claude, or Gemini the exact ThesisSketch syntax rules, anti-overlap layout rules, and all 122 bundled icon IDs.
 - **Direct clipboard PNG copy**: Click **Copy PNG** (`Ctrl/Cmd + Shift + C`) to copy a 200, 300, or 400 DPI PNG and paste it directly into Microsoft Word or Google Docs.
 - **4 academic themes & font switching**: Includes **Academic Blue**, **IEEE Print** (black and white for bound reports), **Teal & Slate**, and **Viva Slides**, with Sans, Serif (Times New Roman), and Monospace fonts.
 - **Vector SVG & LaTeX output**: Download clean `.svg` files or generate ready-to-paste `\begin{figure}` blocks with editable captions and labels.
@@ -88,7 +88,7 @@ Live demo: https://ockersz.github.io/ThesisSketch/
 - UML Class Diagram: Domain Model
 - UML State Machine: Request Lifecycle
 - Activity Diagram: User Workflow
-- Role & Use-Case Matrix
+- UML Use Case Diagram (Stick Figures)
 
 ### Testing & Evaluation (3)
 - CI/CD & Automated Testing Pipeline

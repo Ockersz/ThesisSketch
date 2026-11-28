@@ -1,12 +1,19 @@
 import React, { useRef } from "react";
-import { AlertCircle, Boxes, ExternalLink, Plus, RotateCcw, Save } from "lucide-react";
+import { AlertCircle, Boxes, ExternalLink, Plus, RefreshCw, RotateCcw, Save } from "lucide-react";
 import { ICON_CATALOG } from "../data/iconPack";
 import { getMermaidDocsUrl } from "../utils/exportDiagram";
+
+export interface DiagramError {
+  kind: "syntax" | "chunk";
+  title: string;
+  message: string;
+  line?: number;
+}
 
 interface EditorPaneProps {
   code: string;
   onChange: (next: string) => void;
-  error: string | null;
+  error: DiagramError | null;
   onResetToTemplate: () => void;
   onSaveLocal: () => void;
   justSaved: boolean;
@@ -15,6 +22,10 @@ interface EditorPaneProps {
 
 const SNIPPETS = [
   { label: "Node", text: `\n  NEW["New Component"]` },
+  {
+    label: "Actor",
+    text: `\n  ACTOR@{ icon: "logos:uml-actor", label: "Actor", pos: "b", h: 56 }`,
+  },
   {
     label: "Subgraph",
     text: `\n  subgraph Layer["Layer Name"]\n    N1["Node A"] --> N2["Node B"]\n  end`,
@@ -49,6 +60,22 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   const insertSnippet = (snippet: string) => {
     onChange(`${code.trimEnd()}${snippet}`);
     textareaRef.current?.focus();
+  };
+
+  const jumpToLine = (lineNumber: number) => {
+    const ta = textareaRef.current;
+    if (!ta) return;
+    const lines = code.split("\n");
+    const targetIdx = Math.max(0, Math.min(lines.length - 1, lineNumber - 1));
+    let start = 0;
+    for (let i = 0; i < targetIdx; i += 1) {
+      start += lines[i].length + 1;
+    }
+    const end = start + lines[targetIdx].length;
+    ta.focus();
+    ta.setSelectionRange(start, end);
+    const lineHeight = 24;
+    ta.scrollTop = Math.max(0, targetIdx * lineHeight - ta.clientHeight / 3);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -140,9 +167,18 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           aria-hidden="true"
           className="w-10 py-3 pr-2 text-right font-mono text-xs leading-6 text-stone-400 bg-[#F3F2EE]/70 border-r border-stone-200 select-none overflow-hidden shrink-0 tabular-nums"
         >
-          {Array.from({ length: lineCount }, (_, idx) => (
-            <div key={idx + 1}>{idx + 1}</div>
-          ))}
+          {Array.from({ length: lineCount }, (_, idx) => {
+            const num = idx + 1;
+            const isErrorLine = error?.kind === "syntax" && error.line === num;
+            return (
+              <div
+                key={num}
+                className={isErrorLine ? "text-rose-700 font-semibold bg-rose-100/90 -mr-2 pr-2 rounded-l" : ""}
+              >
+                {num}
+              </div>
+            );
+          })}
         </div>
 
         <textarea
@@ -158,14 +194,47 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
         />
       </div>
 
-      {/* Non-blocking Inline Syntax Error Bar */}
+      {/* Non-blocking Structured Error Card */}
       {error && (
-        <div className="px-3 py-2 bg-rose-50 border-t border-rose-200 text-rose-800 text-xs flex items-start gap-2">
-          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-          <div className="min-w-0">
-            <span className="font-semibold">Syntax error (keeping last valid diagram): </span>
-            <span className="font-mono text-rose-700 break-words">{error}</span>
+        <div
+          role="alert"
+          className="px-3.5 py-2.5 bg-rose-50/90 border-t border-rose-200 text-rose-900 text-xs flex items-start justify-between gap-3"
+        >
+          <div className="flex items-start gap-2 min-w-0">
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+            <div className="min-w-0 space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-semibold text-rose-900">{error.title}</span>
+                <span className="px-1.5 py-0.5 rounded bg-white/80 border border-rose-200 text-[10px] font-medium text-rose-700">
+                  Keeping last valid diagram
+                </span>
+              </div>
+              <pre className="font-mono text-[11px] leading-relaxed text-rose-800 whitespace-pre-wrap break-words">
+                {error.message}
+              </pre>
+            </div>
           </div>
+
+          {error.kind === "chunk" ? (
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-medium shrink-0 transition"
+            >
+              <RefreshCw className="w-3 h-3" />
+              <span>Reload page</span>
+            </button>
+          ) : (
+            error.line && (
+              <button
+                type="button"
+                onClick={() => jumpToLine(error.line!)}
+                className="px-2.5 py-1 rounded-md bg-white hover:bg-rose-100/70 border border-rose-200 text-[11px] font-medium text-rose-800 shrink-0 transition"
+              >
+                Go to line {error.line}
+              </button>
+            )
+          )}
         </div>
       )}
     </section>

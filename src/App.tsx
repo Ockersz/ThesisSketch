@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import mermaid from "mermaid";
 import elkLayouts from "@mermaid-js/layout-elk";
 import { Header } from "./components/Header";
-import { EditorPane } from "./components/EditorPane";
+import { DiagramError, EditorPane } from "./components/EditorPane";
 import { PreviewPane } from "./components/PreviewPane";
 import { TemplateGallery } from "./components/TemplateGallery";
 import { LatexModal } from "./components/LatexModal";
@@ -79,7 +79,7 @@ export function App() {
   const [resizing, setResizing] = useState<boolean>(false);
 
   const [svg, setSvg] = useState<string>("");
-  const [renderError, setRenderError] = useState<string | null>(null);
+  const [renderError, setRenderError] = useState<DiagramError | null>(null);
   const [templatesOpen, setTemplatesOpen] = useState<boolean>(false);
   const [iconsOpen, setIconsOpen] = useState<boolean>(false);
   const [aiPromptOpen, setAiPromptOpen] = useState<boolean>(false);
@@ -159,10 +159,12 @@ export function App() {
     const seq = ++renderSeq.current;
 
     const timer = setTimeout(async () => {
+      const id = `thesissketch-svg-${seq}`;
       try {
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: "loose",
+          suppressErrorRendering: true,
           htmlLabels: false,
           layout: layoutEngine,
           elk: {
@@ -171,13 +173,14 @@ export function App() {
           },
           flowchart: { htmlLabels: false, curve: "basis" },
           theme: selectedTheme.mermaidTheme,
+          themeCSS:
+            ".relationshipLine { stroke-width: 1.6px !important; } .entityBox { stroke-width: 1.5px !important; }",
           themeVariables: {
             ...selectedTheme.themeVariables,
             fontFamily: selectedFont.cssFamily,
           },
         });
 
-        const id = `thesissketch-svg-${seq}`;
         const { svg: renderedSvg } = await mermaid.render(id, code);
         if (!cancelled) {
           setSvg(hydrateMissingIcons(renderedSvg, code));
@@ -185,9 +188,42 @@ export function App() {
         }
       } catch (err) {
         if (!cancelled) {
-          const message = err instanceof Error ? err.message : "Invalid Mermaid syntax";
-          setRenderError(message.split("\n")[0]);
+          const raw = err instanceof Error ? err.message : String(err || "Invalid Mermaid syntax");
+          if (
+            /Failed to fetch dynamically imported module|ChunkLoadError|Importing a module script failed|error loading dynamically imported module/i.test(
+              raw
+            )
+          ) {
+            setRenderError({
+              kind: "chunk",
+              title: "App updated - reload needed",
+              message:
+                "A newer version of ThesisSketch was deployed while this tab was open. Reload to load the latest diagram renderer.",
+            });
+          } else {
+            const lineMatch = raw.match(/line\s+(\d+)/i);
+            const lineNum = lineMatch ? Number(lineMatch[1]) : undefined;
+            const cleaned = raw
+              .split("\n")
+              .map((l) => l.trim())
+              .filter((l) => l.length > 0 && !/^mermaid version/i.test(l))
+              .slice(0, 2)
+              .join("\n");
+            setRenderError({
+              kind: "syntax",
+              title: lineNum ? `Syntax error on line ${lineNum}` : "Syntax error",
+              message: cleaned || "Invalid Mermaid syntax.",
+              line: lineNum,
+            });
+          }
         }
+      } finally {
+        document.getElementById(`d${id}`)?.remove();
+        document.querySelectorAll('svg[aria-roledescription="error"]').forEach((el) => {
+          if (!el.closest(".diagram-svg-host")) {
+            el.remove();
+          }
+        });
       }
     }, 180);
 
@@ -278,7 +314,10 @@ export function App() {
       const suffix = Math.floor(Math.random() * 90 + 10);
 
       if (mode === "flowchart") {
-        const line = `  ${slug}_${suffix}@{ icon: "logos:${icon.id}", form: "${form}", label: "${icon.label}", pos: "b", h: 48 }`;
+        const line =
+          icon.category === "UML"
+            ? `  ${slug}_${suffix}@{ icon: "logos:${icon.id}", label: "${icon.label}", pos: "b", h: 56 }`
+            : `  ${slug}_${suffix}@{ icon: "logos:${icon.id}", form: "${form}", label: "${icon.label}", pos: "b", h: 48 }`;
         setCode((prev) => {
           const lower = prev.trimStart().toLowerCase();
           if (lower.startsWith("flowchart") || lower.startsWith("graph")) {

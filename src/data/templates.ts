@@ -788,18 +788,57 @@ flowchart LR
   },
   {
     id: "use-case-roles",
-    title: "Role & Use-Case Matrix",
+    title: "UML Use Case Diagram (Stick Figures)",
     category: "UML & Database",
-    diagramType: "Flowchart",
-    description: "Actor-to-capability mapping across Guest, Registered User, and Admin roles.",
-    defaultCaption: "Role-based access and system use-case overview across three actor tiers.",
-    code: `flowchart LR
-  GUEST(["Guest User"]) --> UC1["Browse Public Catalog"]
-  GUEST --> UC2["Register / Sign In"]
-  USER(["Authenticated User"]) --> UC3["Create & Edit Records"]
-  USER --> UC4["Export Reports"]
-  ADMIN(["Administrator"]) --> UC5["Manage User Roles"]
-  ADMIN --> UC6["Audit Logs & System Config"]`,
+    diagramType: "Flowchart (ELK)",
+    description: "Strict UML 2.5 use case diagram: primary actors on the left, secondary actors on the right, <<include>> and <<extend>>.",
+    defaultCaption: "UML 2.5 Use Case diagram showing primary actors, external services, and system boundary.",
+    code: `---
+config:
+  layout: elk
+---
+flowchart LR
+  subgraph LEFT[" "]
+    direction TB
+    CUST@{ icon: "logos:uml-actor", label: "Customer", pos: "b", h: 56 }
+    ADMIN@{ icon: "logos:uml-actor", label: "Administrator", pos: "b", h: 56 }
+  end
+
+  subgraph SYS["Online Shopping System"]
+    direction TB
+    UC1(["View Items"])
+    UC2(["Make Purchase"])
+    UC3(["Complete Checkout"])
+    UC4(["Log In"])
+    UC5(["Apply Discount Code"])
+    UC6(["Manage Catalog"])
+  end
+
+  subgraph RIGHT[" "]
+    direction TB
+    AUTH@{ icon: "logos:uml-actor", label: "«service» Authentication", pos: "b", h: 56 }
+    PAY@{ icon: "logos:uml-actor", label: "«service» Payment Gateway", pos: "b", h: 56 }
+  end
+
+  CUST --- UC1
+  CUST --- UC2
+  CUST --- UC4
+  ADMIN --- UC4
+  ADMIN --- UC6
+
+  UC2 -.->|"«include»"| UC1
+  UC2 -.->|"«include»"| UC3
+  UC3 -.->|"«include»"| UC4
+  UC5 -.->|"«extend»"| UC2
+
+  UC1 --- AUTH
+  UC3 --- AUTH
+  UC4 --- AUTH
+  UC3 --- PAY
+
+  style LEFT fill:transparent,stroke:none
+  style RIGHT fill:transparent,stroke:none
+  style SYS fill:#ffffff,stroke:#1e293b,stroke-width:1.5px`,
   },
 
   // 5. Testing & Evaluation (3)
