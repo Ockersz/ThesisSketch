@@ -131,7 +131,112 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
   TEST -->|"Release Candidate"| REL["Production / Evaluation Build"]`,
   },
 
-  // 2. System Architecture (7)
+  // 2. System Architecture (12)
+  {
+    id: "aws-ai-platform-complex",
+    title: "AI Platform on AWS (Complex ELK)",
+    category: "System Architecture",
+    diagramType: "Flowchart (ELK)",
+    description: "Multi-tier AWS VPC, public/private/DB subnets, ECS Fargate tasks, RDS, SQS, EventBridge, Bedrock, shared services, and external APIs.",
+    defaultCaption: "Enterprise AI platform architecture on AWS with VPC subnets, ECS Fargate, Bedrock, and external integrations.",
+    code: `---
+config:
+  layout: elk
+---
+flowchart LR
+  user["Merchant / Agency"]
+  mcp["ChatGPT / Claude MCP"]
+  gitlab@{ icon: "logos:gitlab-icon", form: "rounded", label: "GitLab CI", pos: "b", h: 48 }
+
+  subgraph AWS["AWS Cloud"]
+    cf_web@{ icon: "logos:aws-cloudfront", form: "rounded", label: "CloudFront Web", pos: "b", h: 48 }
+    cf_api@{ icon: "logos:aws-cloudfront", form: "rounded", label: "CloudFront App + API", pos: "b", h: 48 }
+    waf@{ icon: "logos:aws-waf", form: "rounded", label: "AWS WAF", pos: "b", h: 48 }
+    r53@{ icon: "logos:aws-route53", form: "rounded", label: "Route 53 DNS", pos: "b", h: 48 }
+    iam@{ icon: "logos:aws-iam", form: "rounded", label: "IAM Role (OIDC)", pos: "b", h: 48 }
+
+    subgraph Region["Region: us-east-1"]
+      s3_land@{ icon: "logos:aws-s3", form: "rounded", label: "S3 Landing", pos: "b", h: 48 }
+      s3_spa@{ icon: "logos:aws-s3", form: "rounded", label: "S3 Web SPA", pos: "b", h: 48 }
+
+      subgraph VPC["VPC (2 AZs)"]
+        subgraph PubSub["Public Subnets"]
+          nat["NAT Gateway"]
+        end
+        subgraph AppSub["Private App Subnets"]
+          alb@{ icon: "logos:aws-elb", form: "rounded", label: "Internal ALB", pos: "b", h: 48 }
+          subgraph ECS["ECS Cluster on Fargate"]
+            api@{ icon: "logos:aws-fargate", form: "rounded", label: "API Service", pos: "b", h: 48 }
+            worker@{ icon: "logos:aws-fargate", form: "rounded", label: "Worker Tasks", pos: "b", h: 48 }
+            catalog@{ icon: "logos:aws-fargate", form: "rounded", label: "Catalog Tasks", pos: "b", h: 48 }
+            tracking@{ icon: "logos:aws-fargate", form: "rounded", label: "Tracking Tasks", pos: "b", h: 48 }
+          end
+        end
+        subgraph DbSub["Private Database Subnets"]
+          rds@{ icon: "logos:aws-rds", form: "rounded", label: "RDS PostgreSQL 17", pos: "b", h: 48 }
+          standby@{ icon: "logos:aws-rds", form: "rounded", label: "Standby Multi-AZ", pos: "b", h: 48 }
+        end
+      end
+
+      eb@{ icon: "logos:aws-eventbridge", form: "rounded", label: "EventBridge", pos: "b", h: 48 }
+      sqs@{ icon: "logos:aws-sqs", form: "rounded", label: "Amazon SQS", pos: "b", h: 48 }
+      bedrock@{ icon: "logos:aws-bedrock", form: "rounded", label: "Amazon Bedrock", pos: "b", h: 48 }
+
+      subgraph Shared["Shared Services"]
+        secrets@{ icon: "logos:aws-secrets-manager", form: "rounded", label: "Secrets Manager", pos: "b", h: 48 }
+        cw@{ icon: "logos:aws-cloudwatch", form: "rounded", label: "CloudWatch", pos: "b", h: 48 }
+        sns@{ icon: "logos:aws-sns", form: "rounded", label: "Amazon SNS", pos: "b", h: 48 }
+        ses@{ icon: "logos:aws-ses", form: "rounded", label: "Amazon SES", pos: "b", h: 48 }
+      end
+    end
+  end
+
+  subgraph External["External Services"]
+    openai@{ icon: "logos:openai-icon", form: "rounded", label: "OpenAI", pos: "b", h: 48 }
+    gemini@{ icon: "logos:google-gemini", form: "rounded", label: "Gemini API", pos: "b", h: 48 }
+    shopify@{ icon: "logos:shopify", form: "rounded", label: "Shopify", pos: "b", h: 48 }
+    slack@{ icon: "logos:slack-icon", form: "rounded", label: "Slack Alerts", pos: "b", h: 48 }
+    stripe@{ icon: "logos:stripe", form: "rounded", label: "Stripe Billing", pos: "b", h: 48 }
+  end
+
+  user --> cf_web
+  user --> cf_api
+  mcp -->|MCP| cf_api
+  r53 --> cf_api
+  waf -->|Web ACL| cf_api
+  cf_web -->|Static| s3_land
+  cf_api -->|Static| s3_spa
+  cf_api -->|VPC Origin| alb
+  alb --> api
+  api -->|Send| sqs
+  sqs -->|Pull| worker
+  sqs -->|Pull| catalog
+  sqs -->|Pull| tracking
+  eb -->|RunTask| tracking
+  api -->|SQL over TLS| rds
+  worker -->|SQL over TLS| rds
+  rds -->|Replicate| standby
+  api -->|Converse API| bedrock
+  api -->|HTTPS| nat
+  nat -->|HTTPS| openai
+  nat --> gemini
+  nat --> shopify
+  nat --> stripe
+  cw --> sns
+  sns --> slack
+  gitlab -->|OIDC| iam
+  iam -->|Deploy| ECS
+
+  style AWS fill:#ffffff,stroke:#475569,stroke-dasharray: 5 5
+  style Region fill:#f8fafc,stroke:#14b8a6,stroke-dasharray: 4 4
+  style VPC fill:#faf5ff,stroke:#8b5cf6
+  style PubSub fill:#f0fdf4,stroke:#22c55e
+  style AppSub fill:#ecfeff,stroke:#06b6d4
+  style ECS fill:#fff7ed,stroke:#f97316
+  style DbSub fill:#eff6ff,stroke:#3b82f6
+  style Shared fill:#f8fafc,stroke:#94a3b8
+  style External fill:#ffffff,stroke:#64748b,stroke-dasharray: 4 4`,
+  },
   {
     id: "aws-cloud-icons",
     title: "AWS AI Platform (Cloud Icons)",

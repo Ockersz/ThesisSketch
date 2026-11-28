@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import mermaid from "mermaid";
+import elkLayouts from "@mermaid-js/layout-elk";
 import { Header } from "./components/Header";
 import { EditorPane } from "./components/EditorPane";
 import { PreviewPane } from "./components/PreviewPane";
@@ -26,6 +27,7 @@ import {
   downloadSvg,
   encodeStateToHash,
 } from "./utils/exportDiagram";
+import { hydrateMissingIcons } from "./utils/hydrateIcons";
 
 const STORAGE_SAVED_KEY = "thesissketch_saved_v1";
 const STORAGE_TOUR_KEY = "thesissketch_tour_done_v1";
@@ -37,6 +39,9 @@ mermaid.registerIconPacks([
     icons: CLOUD_ICON_PACK as never,
   },
 ]);
+mermaid.registerLayoutLoaders(elkLayouts);
+
+export type LayoutEngine = "dagre" | "elk";
 
 const DEFAULT_TEMPLATE =
   DIAGRAM_TEMPLATES.find((t) => t.id === "three-tier-web") || DIAGRAM_TEMPLATES[0];
@@ -59,6 +64,7 @@ export function App() {
     (initialShared?.fontId as FontChoice["id"]) || "sans"
   );
   const [exportScale, setExportScale] = useState<2 | 3 | 4>(3);
+  const [layoutEngine, setLayoutEngine] = useState<LayoutEngine>("dagre");
 
   const [splitPercent, setSplitPercent] = useState<number>(42);
   const [resizing, setResizing] = useState<boolean>(false);
@@ -144,6 +150,11 @@ export function App() {
           startOnLoad: false,
           securityLevel: "loose",
           htmlLabels: false,
+          layout: layoutEngine,
+          elk: {
+            mergeEdges: false,
+            nodePlacementStrategy: "NETWORK_SIMPLEX",
+          },
           flowchart: { htmlLabels: false, curve: "basis" },
           theme: selectedTheme.mermaidTheme,
           themeVariables: {
@@ -155,7 +166,7 @@ export function App() {
         const id = `thesissketch-svg-${seq}`;
         const { svg: renderedSvg } = await mermaid.render(id, code);
         if (!cancelled) {
-          setSvg(renderedSvg);
+          setSvg(hydrateMissingIcons(renderedSvg, code));
           setRenderError(null);
         }
       } catch (err) {
@@ -170,7 +181,7 @@ export function App() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [code, selectedTheme, selectedFont]);
+  }, [code, selectedTheme, selectedFont, layoutEngine]);
 
   // Draggable split pane handlers
   useEffect(() => {
@@ -382,6 +393,8 @@ export function App() {
             onSelectFont={setFontId}
             exportScale={exportScale}
             onSelectScale={setExportScale}
+            layoutEngine={layoutEngine}
+            onSelectLayout={setLayoutEngine}
             onOpenHelp={() => setHelpOpen(true)}
           />
         </div>

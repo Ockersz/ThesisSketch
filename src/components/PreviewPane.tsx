@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Grid, HelpCircle, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import { ACADEMIC_THEMES, AcademicTheme, FONT_CHOICES, FontChoice } from "../data/themes";
+import type { LayoutEngine } from "../App";
 
 interface PreviewPaneProps {
   svg: string;
@@ -10,6 +11,8 @@ interface PreviewPaneProps {
   onSelectFont: (id: FontChoice["id"]) => void;
   exportScale: 2 | 3 | 4;
   onSelectScale: (scale: 2 | 3 | 4) => void;
+  layoutEngine: LayoutEngine;
+  onSelectLayout: (layout: LayoutEngine) => void;
   onOpenHelp: () => void;
 }
 
@@ -21,6 +24,8 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
   onSelectFont,
   exportScale,
   onSelectScale,
+  layoutEngine,
+  onSelectLayout,
   onOpenHelp,
 }) => {
   const [zoom, setZoom] = useState(1);
@@ -46,7 +51,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
     if (!e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
     const delta = e.deltaY > 0 ? -0.1 : 0.1;
-    setZoom((z) => Math.min(2.5, Math.max(0.4, +(z + delta).toFixed(2))));
+    setZoom((z) => Math.min(4, Math.max(0.25, +(z + delta).toFixed(2))));
   };
 
   const resetView = () => {
@@ -89,6 +94,17 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
 
         <div className="flex items-center gap-1.5">
           <select
+            aria-label="Layout engine"
+            value={layoutEngine}
+            onChange={(e) => onSelectLayout(e.target.value as LayoutEngine)}
+            title="Use Complex (ELK) for multi-tier VPC/subnet architectures"
+            className="bg-white border border-stone-200 rounded-md px-2 py-1 text-xs font-medium text-stone-700 outline-none cursor-pointer hover:bg-stone-50"
+          >
+            <option value="dagre">Layout: Standard</option>
+            <option value="elk">Layout: Complex (ELK)</option>
+          </select>
+
+          <select
             aria-label="Diagram font"
             value={selectedFont.id}
             onChange={(e) => onSelectFont(e.target.value as FontChoice["id"])}
@@ -130,11 +146,11 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
             transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
             transformOrigin: "center center",
           }}
-          className="transition-transform duration-75 ease-out bg-white rounded-lg border border-stone-200 shadow-sm p-6 sm:p-8 w-[88%] max-w-[820px] max-h-[90%] flex items-center justify-center overflow-visible"
+          className="transition-transform duration-75 ease-out bg-white rounded-lg border border-stone-200 shadow-sm p-6 sm:p-8 w-[94%] max-w-[1180px] max-h-[92%] flex items-center justify-center overflow-visible"
         >
           {svg ? (
             <div
-              className="diagram-svg-host w-full flex items-center justify-center [&>svg]:w-full [&>svg]:max-h-[64vh] [&>svg]:h-auto"
+              className="diagram-svg-host w-full flex items-center justify-center [&>svg]:w-full [&>svg]:max-h-[74vh] [&>svg]:h-auto"
               dangerouslySetInnerHTML={{ __html: svg }}
             />
           ) : (
@@ -146,7 +162,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
         <div className="absolute bottom-3.5 right-3.5 flex items-center gap-0.5 bg-[#F7F6F3] border border-stone-200 rounded-lg shadow-sm p-1 z-10">
           <button
             type="button"
-            onClick={() => setZoom((z) => Math.max(0.4, +(z - 0.15).toFixed(2)))}
+            onClick={() => setZoom((z) => Math.max(0.25, +(z - 0.15).toFixed(2)))}
             className="p-1.5 rounded hover:bg-stone-200/70 text-stone-700"
             title="Zoom out"
           >
@@ -162,7 +178,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setZoom((z) => Math.min(2.5, +(z + 0.15).toFixed(2)))}
+            onClick={() => setZoom((z) => Math.min(4, +(z + 0.15).toFixed(2)))}
             className="p-1.5 rounded hover:bg-stone-200/70 text-stone-700"
             title="Zoom in"
           >

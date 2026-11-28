@@ -17,7 +17,8 @@ Live demo: https://ockersz.github.io/ThesisSketch/
 
 ## What It Does
 
-- **32 starter templates**: Covers Proposal & Planning, System Architecture (including AWS/GCP/SaaS icon architectures in both `flowchart` and `architecture-beta`), AI & Machine Learning, UML & Database Schemas, and Testing & Evaluation.
+- **33 starter templates**: Covers Proposal & Planning, System Architecture (including complex multi-tier VPC/subnet AWS/GCP/SaaS icon architectures), AI & Machine Learning, UML & Database Schemas, and Testing & Evaluation.
+- **Complex ELK layout engine**: Uses `@mermaid-js/layout-elk` for deeply nested multi-tier architectures (AWS Cloud -> Region -> VPC -> Public/Private/DB Subnets -> ECS/RDS + External APIs) with orthogonal routing and switchable **Standard / Complex (ELK)** layout in the preview bar.
 - **Bundled AWS, GCP, DevOps & SaaS icon pack**: Includes 120 offline SVG logos (AWS Route 53, ALB, VPC, EC2, ECS, EKS, Lambda, S3, RDS, Bedrock, Google Cloud, Azure, Terraform, Kubernetes, Docker, PostgreSQL, Redis, Jira, OpenAI, Claude, Stripe, Slack, and more) with a searchable **Icons** picker supporting both `flowchart` icon nodes (`@{ icon: "logos:..." }`) and `architecture-beta` services, plus 1-click Copy ID.
 - **1-click AI Prompt**: Click **AI Prompt** in the header (or copy [`AI_PROMPT.md`](AI_PROMPT.md)) to give ChatGPT, Claude, or Gemini the exact ThesisSketch syntax rules, anti-overlap layout rules, and all 120 bundled icon IDs.
 - **Direct clipboard PNG copy**: Click **Copy PNG** (`Ctrl/Cmd + Shift + C`) to copy a 200, 300, or 400 DPI PNG and paste it directly into Microsoft Word or Google Docs.
@@ -34,7 +35,7 @@ Live demo: https://ockersz.github.io/ThesisSketch/
 | :---: | :---: |
 | ![Studio Workspace](docs/screenshots/studio-main.png) | ![Guided Walkthrough](docs/screenshots/onboarding-tour.png) |
 
-| 32 Starter Templates | Cloud Architecture (AWS / GCP / SaaS Icons) |
+| 33 Starter Templates | Cloud Architecture (AWS / GCP / SaaS Icons) |
 | :---: | :---: |
 | ![Template Gallery](docs/screenshots/template-gallery.png) | ![Cloud Architecture](docs/screenshots/cloud-architecture.png) |
 
@@ -48,7 +49,7 @@ Live demo: https://ockersz.github.io/ThesisSketch/
 
 ---
 
-## Included Templates (32)
+## Included Templates (33)
 
 ### Proposal & Planning (5)
 - Research Methodology Flowchart
@@ -57,7 +58,8 @@ Live demo: https://ockersz.github.io/ThesisSketch/
 - Conceptual Research Framework
 - Iterative Agile FYP Workflow
 
-### System Architecture (11)
+### System Architecture (12)
+- AI Platform on AWS (Complex ELK)
 - AWS HA Web Tier (Flowchart + Icons)
 - AWS AI Platform (Cloud Icons)
 - Cloud Native Stack (GCP & K8s Icons)

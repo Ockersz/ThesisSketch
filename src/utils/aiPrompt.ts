@@ -25,7 +25,17 @@ Choosing the right diagram type:
 A) Cloud & Multi-Tier Architectures with VPCs, Subnets, Load Balancing, or Labeled Arrows (PREFERRED):
    Use \`flowchart LR\` (or \`flowchart TD\`) with Mermaid v11 icon nodes:
      nodeId@{ icon: "logos:<icon-id>", form: "rounded", label: "Short Label", pos: "b", h: 48 }
-   Why: \`flowchart\` uses Dagre auto-layout, so 1-to-many fan-out (e.g. Load Balancer -> EC2 1 & EC2 2), many-to-1 fan-in (-> RDS), nested \`subgraph\` tiers (Region -> VPC -> Public/Private Subnets), and labeled arrows (\`-->|HTTPS|\`) stay evenly spaced with zero overlapping boxes.
+   Why: \`flowchart\` supports nested \`subgraph\` tiers (Region -> VPC -> Public/Private/DB Subnets), 1-to-many fan-out, many-to-1 fan-in, and labeled arrows (\`-->|HTTPS|\`) with zero overlapping boxes.
+
+   For COMPLEX / ENTERPRISE multi-tier architectures (10+ services, nested VPC/Subnets, Shared Services, External APIs):
+   - Add this YAML frontmatter at the very top so ThesisSketch uses the ELK orthogonal layout engine:
+     ---
+     config:
+       layout: elk
+     ---
+   - Nest \`subgraph\` boundaries cleanly (e.g. \`AWS Cloud -> Region -> VPC -> Public Subnets / Private App Subnets / Private DB Subnets\`, plus \`Shared Services\` and \`External Services\`).
+   - Add subtle pastel \`style <SubgraphId> fill:#...,stroke:#...,stroke-dasharray: 5 5\` lines at the bottom so each security/network boundary is visually distinct.
+
    Rules for flowchart icon nodes:
    - Supported \`form\` values: "rounded", "square", "circle".
    - Supported \`pos\` values: "b" (label below icon) or "t" (label above icon). Keep \`h: 48\` (or 56).
