@@ -1,15 +1,16 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Bookmark,
   Check,
   ChevronDown,
+  ClipboardCopy,
   Code2,
   Download,
   FileCode2,
   Image as ImageIcon,
   LayoutGrid,
-  PenTool,
   Share2,
+  Star,
 } from "lucide-react";
 
 interface HeaderProps {
@@ -22,6 +23,8 @@ interface HeaderProps {
   onOpenLatex: () => void;
   onShareLink: () => void;
   shareCopied: boolean;
+  onCopyPng: () => void;
+  pngCopied: boolean;
   onExportPngWhite: () => void;
   onExportPngTransparent: () => void;
   onExportSvg: () => void;
@@ -39,6 +42,8 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenLatex,
   onShareLink,
   shareCopied,
+  onCopyPng,
+  pngCopied,
   onExportPngWhite,
   onExportPngTransparent,
   onExportSvg,
@@ -61,40 +66,54 @@ export const Header: React.FC<HeaderProps> = ({
   const dpiLabel = exportScale === 3 ? "300 DPI" : exportScale === 4 ? "400 DPI" : "200 DPI";
 
   return (
-    <header className="h-14 bg-slate-900 text-white border-b border-slate-800 px-4 flex items-center justify-between gap-3 shrink-0 z-30">
-      {/* Left: Brand + Editable Diagram Title */}
-      <div className="flex items-center gap-3 min-w-0">
+    <header className="h-12 bg-[#F7F6F3] text-stone-900 border-b border-stone-200 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-30">
+      {/* Left: Geometric mark + Diagram Title */}
+      <div className="flex items-center gap-2.5 min-w-0">
         <div className="flex items-center gap-2 shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-sm">
-            <PenTool className="w-4 h-4 text-white" />
-          </div>
-          <div className="hidden sm:block">
-            <span className="font-bold tracking-tight text-base text-white">ThesisSketch</span>
-          </div>
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 32 32"
+            aria-hidden="true"
+            className="shrink-0"
+          >
+            <rect width="32" height="32" rx="6" fill="#18181B" />
+            <path
+              d="M9 10h14M16 10v12M10 22h12"
+              stroke="#FAFAF9"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span className="font-semibold tracking-tight text-sm text-stone-900 hidden sm:inline">
+            ThesisSketch
+          </span>
         </div>
 
-        <span className="text-slate-600 hidden sm:inline">/</span>
+        <span className="text-stone-300 hidden sm:inline">/</span>
 
         <input
           type="text"
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
           aria-label="Diagram title"
-          className="bg-slate-800/70 hover:bg-slate-800 focus:bg-slate-800 text-sm font-medium text-slate-100 px-2.5 py-1 rounded-md border border-transparent focus:border-sky-500 outline-none w-44 sm:w-64 truncate transition"
-          placeholder="Untitled Thesis Diagram"
+          className="bg-transparent hover:bg-stone-200/60 focus:bg-white text-xs sm:text-sm font-medium text-stone-800 px-2 py-1 rounded-md border border-transparent focus:border-stone-300 outline-none w-36 sm:w-60 truncate transition"
+          placeholder="Untitled diagram"
         />
       </div>
 
-      {/* Right: Studio Actions */}
-      <div className="flex items-center gap-2 shrink-0">
+      {/* Right: Workspace & Export Actions */}
+      <div className="flex items-center gap-1.5 shrink-0">
         <button
           type="button"
+          data-tour="templates"
           onClick={onOpenTemplates}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-medium border border-slate-700 transition"
+          title="Browse templates (Ctrl+K)"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white hover:bg-stone-100 text-stone-800 text-xs font-medium border border-stone-200 transition"
         >
-          <LayoutGrid className="w-4 h-4 text-sky-400" />
+          <LayoutGrid className="w-3.5 h-3.5 text-stone-600" />
           <span>Templates</span>
-          <span className="hidden md:inline-flex items-center px-1.5 py-0.5 text-[11px] rounded bg-sky-500/20 text-sky-300 font-semibold">
+          <span className="hidden md:inline text-[11px] font-mono text-stone-500 tabular-nums">
             {templateCount}
           </span>
         </button>
@@ -102,13 +121,13 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={onOpenSaved}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition"
-          title="Saved diagrams in browser storage"
+          title="Saved drafts in browser storage"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white hover:bg-stone-100 text-stone-700 text-xs font-medium border border-stone-200 transition"
         >
-          <Bookmark className="w-4 h-4 text-amber-400" />
+          <Bookmark className="w-3.5 h-3.5 text-stone-500" />
           <span className="hidden lg:inline">Saved</span>
           {savedCount > 0 && (
-            <span className="text-[11px] px-1.5 py-0.2 rounded-full bg-slate-700 text-slate-200">
+            <span className="text-[11px] font-mono text-stone-500 tabular-nums">
               {savedCount}
             </span>
           )}
@@ -117,17 +136,17 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={onShareLink}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition"
-          title="Copy shareable URL"
+          title="Copy shareable link"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white hover:bg-stone-100 text-stone-700 text-xs font-medium border border-stone-200 transition"
         >
           {shareCopied ? (
             <>
-              <Check className="w-4 h-4 text-emerald-400" />
-              <span className="hidden md:inline text-emerald-300">Copied!</span>
+              <Check className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="hidden md:inline text-emerald-700">Copied link</span>
             </>
           ) : (
             <>
-              <Share2 className="w-4 h-4 text-slate-300" />
+              <Share2 className="w-3.5 h-3.5 text-stone-500" />
               <span className="hidden md:inline">Share</span>
             </>
           )}
@@ -136,11 +155,34 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={onOpenLatex}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition"
-          title="Generate LaTeX figure snippet"
+          title="LaTeX figure snippet"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white hover:bg-stone-100 text-stone-700 text-xs font-medium border border-stone-200 transition"
         >
-          <Code2 className="w-4 h-4 text-violet-400" />
+          <Code2 className="w-3.5 h-3.5 text-stone-500" />
           <span className="hidden sm:inline">LaTeX</span>
+        </button>
+
+        <div className="h-4 w-px bg-stone-300 mx-0.5 hidden sm:block" />
+
+        {/* Copy PNG directly to clipboard */}
+        <button
+          type="button"
+          data-tour="export"
+          onClick={onCopyPng}
+          title="Copy high-DPI PNG to clipboard for Word or Google Docs (Ctrl+Shift+C)"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium transition"
+        >
+          {pngCopied ? (
+            <>
+              <Check className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Copied PNG</span>
+            </>
+          ) : (
+            <>
+              <ClipboardCopy className="w-3.5 h-3.5" />
+              <span>Copy PNG</span>
+            </>
+          )}
         </button>
 
         {/* Export Dropdown */}
@@ -148,17 +190,18 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => setExportOpen((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition"
+            title="Download diagram files"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-white hover:bg-stone-100 text-stone-800 text-xs font-medium border border-stone-200 transition"
           >
-            <Download className="w-4 h-4" />
-            <span>Export</span>
-            <ChevronDown className="w-3.5 h-3.5 opacity-80" />
+            <Download className="w-3.5 h-3.5 text-stone-600" />
+            <span className="hidden sm:inline">Export</span>
+            <ChevronDown className="w-3 h-3 text-stone-500" />
           </button>
 
           {exportOpen && (
-            <div className="absolute right-0 mt-2 w-60 rounded-xl bg-white text-slate-800 shadow-xl border border-slate-200 py-1.5 z-50">
-              <div className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                High-Res Print ({dpiLabel})
+            <div className="absolute right-0 mt-1.5 w-60 rounded-lg bg-white text-stone-800 shadow-lg border border-stone-200 py-1 z-50">
+              <div className="px-3 py-1.5 text-[11px] font-medium text-stone-400 border-b border-stone-100">
+                Download ({dpiLabel})
               </div>
               <button
                 type="button"
@@ -166,12 +209,12 @@ export const Header: React.FC<HeaderProps> = ({
                   setExportOpen(false);
                   onExportPngWhite();
                 }}
-                className="w-full px-3 py-2 text-left text-sm hover:bg-slate-100 flex items-center gap-2.5"
+                className="w-full px-3 py-2 text-left text-xs hover:bg-stone-50 flex items-center gap-2.5"
               >
-                <ImageIcon className="w-4 h-4 text-sky-600" />
+                <ImageIcon className="w-4 h-4 text-stone-500 shrink-0" />
                 <div>
-                  <div className="font-medium">PNG (White Background)</div>
-                  <div className="text-xs text-slate-500">Best for MS Word &amp; Google Docs</div>
+                  <div className="font-medium text-stone-900">PNG (white background)</div>
+                  <div className="text-[11px] text-stone-500">For Word and Google Docs</div>
                 </div>
               </button>
               <button
@@ -180,27 +223,27 @@ export const Header: React.FC<HeaderProps> = ({
                   setExportOpen(false);
                   onExportPngTransparent();
                 }}
-                className="w-full px-3 py-2 text-left text-sm hover:bg-slate-100 flex items-center gap-2.5"
+                className="w-full px-3 py-2 text-left text-xs hover:bg-stone-50 flex items-center gap-2.5"
               >
-                <ImageIcon className="w-4 h-4 text-indigo-600" />
+                <ImageIcon className="w-4 h-4 text-stone-500 shrink-0" />
                 <div>
-                  <div className="font-medium">PNG (Transparent)</div>
-                  <div className="text-xs text-slate-500">Best for slides &amp; dark decks</div>
+                  <div className="font-medium text-stone-900">PNG (transparent)</div>
+                  <div className="text-[11px] text-stone-500">For presentation slides</div>
                 </div>
               </button>
-              <div className="my-1 border-t border-slate-100" />
+              <div className="my-1 border-t border-stone-100" />
               <button
                 type="button"
                 onClick={() => {
                   setExportOpen(false);
                   onExportSvg();
                 }}
-                className="w-full px-3 py-2 text-left text-sm hover:bg-slate-100 flex items-center gap-2.5"
+                className="w-full px-3 py-2 text-left text-xs hover:bg-stone-50 flex items-center gap-2.5"
               >
-                <FileCode2 className="w-4 h-4 text-emerald-600" />
+                <FileCode2 className="w-4 h-4 text-stone-500 shrink-0" />
                 <div>
-                  <div className="font-medium">Vector SVG</div>
-                  <div className="text-xs text-slate-500">Infinite zoom for LaTeX &amp; Inkscape</div>
+                  <div className="font-medium text-stone-900">Vector SVG</div>
+                  <div className="text-[11px] text-stone-500">Scalable vector for LaTeX</div>
                 </div>
               </button>
               <button
@@ -209,17 +252,29 @@ export const Header: React.FC<HeaderProps> = ({
                   setExportOpen(false);
                   onExportMmd();
                 }}
-                className="w-full px-3 py-2 text-left text-sm hover:bg-slate-100 flex items-center gap-2.5"
+                className="w-full px-3 py-2 text-left text-xs hover:bg-stone-50 flex items-center gap-2.5"
               >
-                <Code2 className="w-4 h-4 text-slate-600" />
+                <Code2 className="w-4 h-4 text-stone-500 shrink-0" />
                 <div>
-                  <div className="font-medium">Mermaid Source (.mmd)</div>
-                  <div className="text-xs text-slate-500">Plain text diagram definition</div>
+                  <div className="font-medium text-stone-900">Mermaid source (.mmd)</div>
+                  <div className="text-[11px] text-stone-500">Plain text diagram file</div>
                 </div>
               </button>
             </div>
           )}
         </div>
+
+        {/* Quiet GitHub Star Link */}
+        <a
+          href="https://github.com/Ockersz/ThesisSketch"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Star ThesisSketch on GitHub"
+          className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white hover:bg-stone-100 text-stone-700 text-xs font-medium border border-stone-200 transition"
+        >
+          <Star className="w-3.5 h-3.5 text-amber-500" />
+          <span>Star</span>
+        </a>
       </div>
     </header>
   );

@@ -7,41 +7,38 @@
 [![GitHub Pages](https://img.shields.io/badge/Live_Demo-GitHub_Pages-222222?logo=githubpages&logoColor=fff)](https://ockersz.github.io/ThesisSketch/)
 [![Sponsor](https://img.shields.io/badge/Sponsor-Ockersz-ea4aaa?logo=githubsponsors&logoColor=fff)](https://github.com/sponsors/Ockersz)
 
-**A free, zero-signup browser studio for academic, research, and final-year project (FYP) diagrams.**
+A browser-based diagram editor for thesis and final-year project reports. Pick a starter template, edit the Mermaid syntax on the left, switch to an academic print theme, and copy a high-DPI PNG straight to your clipboard for Word, Google Docs, or LaTeX.
 
-Stop fighting paywalls or manually aligning boxes in PowerPoint for your thesis chapters. Pick from **28+ curated academic templates**, style them with **IEEE Print** or presentation themes, and export razor-sharp **300-DPI PNG**, **Vector SVG**, or ready-to-paste **LaTeX `\begin{figure}`** snippets in one click.
+Everything runs locally in the browser with no account or backend required.
 
-> **Live App:** https://ockersz.github.io/ThesisSketch/ *(works 100% client-side — no account or backend required)*
-
----
-
-## Highlights
-
-- **28 Curated Academic Templates**: Covers Proposal & Planning, System & Cloud Architecture, AI/ML Pipelines, UML & Database Schemas, and Testing & Evaluation.
-- **4 Thesis-Ready Color Themes**:
-  - **Academic Blue** — crisp navy & sky-blue for digital dissertations
-  - **IEEE Print** — high-contrast monochrome for bound theses & two-column papers
-  - **Modern Slate** — clean teal & slate for technical portfolios & READMEs
-  - **Viva Slides** — projector-friendly indigo palette for defense presentations
-- **Publication-Grade Exports**:
-  - **PNG (200 / 300 / 400 DPI)** with White or Transparent background for MS Word & Google Docs
-  - **Vector SVG** for infinite-resolution scaling in LaTeX, Inkscape, or PowerPoint
-  - **LaTeX Figure Generator** (`\begin{figure}[htbp]` with editable caption & `\label`)
-  - **Mermaid Source (`.mmd`)** import & export
-- **Shareable URLs & Local Auto-Save**: Share editable diagrams with teammates or supervisors via URL hash, and save multiple drafts locally in your browser.
-- **Interactive Canvas**: Drag to pan, zoom in/out, toggle dot-grid, and switch between Sans, Serif (*Times New Roman*), and Monospace fonts.
+Live demo: https://ockersz.github.io/ThesisSketch/
 
 ---
 
-## Live UI Showcase
+## What It Does
 
-| Studio Workspace (Academic Blue) | 28-Template Academic Gallery |
-| :---: | :---: |
-| ![Studio Workspace](docs/screenshots/studio-main.png) | ![Template Gallery](docs/screenshots/template-gallery.png) |
+- **28 starter templates**: Covers Proposal & Planning, System Architecture, AI & Machine Learning, UML & Database Schemas, and Testing & Evaluation.
+- **Direct clipboard PNG copy**: Click **Copy PNG** (`Ctrl/Cmd + Shift + C`) to copy a 200, 300, or 400 DPI PNG and paste it directly into Microsoft Word or Google Docs.
+- **4 academic themes & font switching**: Includes **Academic Blue**, **IEEE Print** (black and white for bound reports), **Teal & Slate**, and **Viva Slides**, with Sans, Serif (Times New Roman), and Monospace fonts.
+- **Vector SVG & LaTeX output**: Download clean `.svg` files or generate ready-to-paste `\begin{figure}` blocks with editable captions and labels.
+- **Draggable split workspace**: Resize the editor and canvas panes by dragging the center divider, pan/zoom the diagram with `Ctrl/Cmd + Scroll`, and follow the 4-step first-visit walkthrough (skippable anytime).
+- **Shareable URLs & local drafts**: Share editable diagrams via URL hash or save drafts in `localStorage` and import/export `.mmd` files.
 
-| IEEE Print Monochrome Theme (ERD) | One-Click LaTeX Figure Generator |
+---
+
+## Screenshots
+
+| Studio Workspace | Guided First-Visit Walkthrough |
 | :---: | :---: |
-| ![IEEE Print Theme](docs/screenshots/ieee-print-theme.png) | ![LaTeX Export](docs/screenshots/latex-export.png) |
+| ![Studio Workspace](docs/screenshots/studio-main.png) | ![Guided Walkthrough](docs/screenshots/onboarding-tour.png) |
+
+| 28 Starter Templates | IEEE Print Theme (ER Diagram) |
+| :---: | :---: |
+| ![Template Gallery](docs/screenshots/template-gallery.png) | ![IEEE Print Theme](docs/screenshots/ieee-print-theme.png) |
+
+| LaTeX Figure Snippet Generator |
+| :---: |
+| ![LaTeX Export](docs/screenshots/latex-export.png) |
 
 ---
 
@@ -71,13 +68,13 @@ Stop fighting paywalls or manually aligning boxes in PowerPoint for your thesis 
 - NLP Text Classification Pipeline
 
 ### UML & Database (8)
-- ER Diagram — E-Learning / LMS
-- ER Diagram — E-Commerce Orders
-- Sequence Diagram — JWT Authentication
-- Sequence Diagram — Payment Checkout
-- UML Class Diagram — Domain Model
-- UML State Machine — Request Lifecycle
-- Activity Diagram — User Workflow
+- ER Diagram: E-Learning / LMS
+- ER Diagram: E-Commerce Orders
+- Sequence Diagram: JWT Authentication
+- Sequence Diagram: Payment Checkout
+- UML Class Diagram: Domain Model
+- UML State Machine: Request Lifecycle
+- Activity Diagram: User Workflow
 - Role & Use-Case Matrix
 
 ### Testing & Evaluation (3)
@@ -98,7 +95,7 @@ npm run dev
 
 Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-To build for production:
+To create a production build:
 
 ```bash
 npm run build
@@ -108,22 +105,20 @@ npm run build
 
 ## Deploying to GitHub Pages
 
-This repository includes a ready-to-use GitHub Actions workflow at [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
+This repository includes a GitHub Actions workflow at [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
 
 1. Push the repository to GitHub (`main` branch).
-2. Open **Settings → Pages** and set **Source** to **GitHub Actions**.
-3. Every push to `main` automatically builds and deploys the studio to `https://<username>.github.io/ThesisSketch/`.
+2. Open **Settings -> Pages** and set **Source** to **GitHub Actions**.
+3. Every push to `main` builds and deploys the app to `https://<username>.github.io/ThesisSketch/`.
 
 ---
 
-## Tech Stack
+## Support the Project
 
-- **Frontend:** React 18, TypeScript, Tailwind CSS, Lucide Icons
-- **Diagram Engine:** Mermaid.js v11 (pure-SVG `htmlLabels: false` rendering for clean client-side PNG rasterization)
-- **Build & Hosting:** Vite 5 + GitHub Actions / GitHub Pages
+If ThesisSketch saved you time formatting diagrams for your report or presentation, consider starring the repository on GitHub so other students can find it too.
 
 ---
 
 ## License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the **MIT License**. See [LICENSE](LICENSE) for details.

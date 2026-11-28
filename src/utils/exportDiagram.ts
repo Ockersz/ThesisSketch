@@ -71,20 +71,18 @@ export function downloadMmd(code: string, title: string): void {
   triggerDownload(blob, `${sanitizeFilename(title)}.mmd`);
 }
 
-export async function downloadPng(
+async function renderSvgToPngBlob(
   svgString: string,
-  title: string,
   scale: 2 | 3 | 4 = 3,
   background: "white" | "transparent" = "white"
-): Promise<void> {
+): Promise<Blob> {
   const { serialized, width, height } = prepareCleanSvg(svgString);
   const padding = 24;
   const canvasW = (width + padding * 2) * scale;
   const canvasH = (height + padding * 2) * scale;
-
   const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serialized)}`;
 
-  await new Promise<void>((resolve, reject) => {
+  return new Promise<Blob>((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
       try {
@@ -108,8 +106,7 @@ export async function downloadPng(
             reject(new Error("Canvas PNG encoding failed."));
             return;
           }
-          triggerDownload(blob, `${sanitizeFilename(title)}.png`);
-          resolve();
+          resolve(blob);
         }, "image/png");
       } catch (err) {
         reject(err);
@@ -118,6 +115,59 @@ export async function downloadPng(
     img.onerror = () => reject(new Error("Failed to rasterize SVG into PNG."));
     img.src = dataUrl;
   });
+}
+
+export async function downloadPng(
+  svgString: string,
+  title: string,
+  scale: 2 | 3 | 4 = 3,
+  background: "white" | "transparent" = "white"
+): Promise<void> {
+  const blob = await renderSvgToPngBlob(svgString, scale, background);
+  triggerDownload(blob, `${sanitizeFilename(title)}.png`);
+}
+
+export async function copyPngToClipboard(
+  svgString: string,
+  title: string,
+  scale: 2 | 3 | 4 = 3,
+  background: "white" | "transparent" = "white"
+): Promise<"copied" | "downloaded"> {
+  const blob = await renderSvgToPngBlob(svgString, scale, background);
+  if (
+    typeof navigator !== "undefined" &&
+    navigator.clipboard &&
+    typeof ClipboardItem !== "undefined"
+  ) {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      return "copied";
+    } catch {
+      // Fallback to download when clipboard permission is unavailable
+    }
+  }
+  triggerDownload(blob, `${sanitizeFilename(title)}.png`);
+  return "downloaded";
+}
+
+export function getMermaidDocsUrl(code: string): string {
+  const firstLine = code.trim().split(/\s+/)[0]?.toLowerCase() || "";
+  if (firstLine.startsWith("erdiagram")) {
+    return "https://mermaid.js.org/syntax/entityRelationshipDiagram.html";
+  }
+  if (firstLine.startsWith("sequencediagram")) {
+    return "https://mermaid.js.org/syntax/sequenceDiagram.html";
+  }
+  if (firstLine.startsWith("classdiagram")) {
+    return "https://mermaid.js.org/syntax/classDiagram.html";
+  }
+  if (firstLine.startsWith("statediagram")) {
+    return "https://mermaid.js.org/syntax/stateDiagram.html";
+  }
+  if (firstLine.startsWith("gantt")) {
+    return "https://mermaid.js.org/syntax/gantt.html";
+  }
+  return "https://mermaid.js.org/syntax/flowchart.html";
 }
 
 export function buildLatexSnippet(
@@ -171,7 +221,7 @@ export function decodeStateFromHash(hash: string): ShareableDiagramState | null 
         title: parsed.title || "Shared Thesis Diagram",
         caption: parsed.caption || "",
         themeId: parsed.themeId || "academic-blue",
-        fontId: parsed.fontId || "inter",
+        fontId: parsed.fontId || "sans",
         code: parsed.code,
       };
     }

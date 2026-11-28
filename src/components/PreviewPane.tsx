@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Grid, Maximize2, Palette, Type, ZoomIn, ZoomOut } from "lucide-react";
+import { Grid, HelpCircle, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import { ACADEMIC_THEMES, AcademicTheme, FONT_CHOICES, FontChoice } from "../data/themes";
 
 interface PreviewPaneProps {
@@ -10,6 +10,7 @@ interface PreviewPaneProps {
   onSelectFont: (id: FontChoice["id"]) => void;
   exportScale: 2 | 3 | 4;
   onSelectScale: (scale: 2 | 3 | 4) => void;
+  onOpenHelp: () => void;
 }
 
 export const PreviewPane: React.FC<PreviewPaneProps> = ({
@@ -20,6 +21,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
   onSelectFont,
   exportScale,
   onSelectScale,
+  onOpenHelp,
 }) => {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -40,21 +42,27 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
 
   const handleMouseUp = () => setDragging(false);
 
+  const handleWheel = (e: React.WheelEvent) => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.1 : 0.1;
+    setZoom((z) => Math.min(2.5, Math.max(0.4, +(z + delta).toFixed(2))));
+  };
+
   const resetView = () => {
     setZoom(1);
     setPan({ x: 0, y: 0 });
   };
 
   return (
-    <section className="flex flex-col h-full bg-slate-100 relative overflow-hidden">
+    <section className="flex flex-col h-full bg-white relative overflow-hidden">
       {/* Top Styling Bar */}
-      <div className="px-3 py-2 bg-white border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap z-10">
-        {/* Academic Themes */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 mr-1">
-            <Palette className="w-3.5 h-3.5" />
-            Theme:
-          </span>
+      <div
+        data-tour="style-bar"
+        className="px-3 py-1.5 bg-[#F7F6F3] border-b border-stone-200 flex items-center justify-between gap-2 flex-wrap z-10"
+      >
+        <div className="flex items-center gap-1 flex-wrap">
+          <span className="text-[11px] font-medium text-stone-500 mr-1">Theme:</span>
           {ACADEMIC_THEMES.map((theme) => {
             const active = theme.id === selectedTheme.id;
             return (
@@ -63,15 +71,15 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
                 type="button"
                 onClick={() => onSelectTheme(theme.id)}
                 title={theme.description}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition ${
                   active
-                    ? "bg-slate-900 text-white border-slate-900 shadow-sm"
-                    : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
+                    ? "bg-stone-900 text-white border-stone-900"
+                    : "bg-white hover:bg-stone-100 text-stone-700 border-stone-200"
                 }`}
               >
                 <span
-                  className="w-2.5 h-2.5 rounded-full border border-slate-300"
-                  style={{ backgroundColor: theme.swatch[0] }}
+                  className="w-2 h-2 rounded-full border border-black/15"
+                  style={{ backgroundColor: theme.swatch }}
                 />
                 <span>{theme.name}</span>
               </button>
@@ -79,37 +87,30 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
           })}
         </div>
 
-        {/* Font + DPI Controls */}
-        <div className="flex items-center gap-2">
-          <label className="inline-flex items-center gap-1 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
-            <Type className="w-3.5 h-3.5 text-slate-400" />
-            <select
-              aria-label="Diagram font"
-              value={selectedFont.id}
-              onChange={(e) => onSelectFont(e.target.value as FontChoice["id"])}
-              className="bg-transparent text-xs font-medium text-slate-700 outline-none cursor-pointer"
-            >
-              {FONT_CHOICES.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.label}
-                </option>
-              ))}
-            </select>
-          </label>
+        <div className="flex items-center gap-1.5">
+          <select
+            aria-label="Diagram font"
+            value={selectedFont.id}
+            onChange={(e) => onSelectFont(e.target.value as FontChoice["id"])}
+            className="bg-white border border-stone-200 rounded-md px-2 py-1 text-xs font-medium text-stone-700 outline-none cursor-pointer hover:bg-stone-50"
+          >
+            {FONT_CHOICES.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.label}
+              </option>
+            ))}
+          </select>
 
-          <label className="inline-flex items-center gap-1 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
-            <span className="text-slate-400 font-medium">PNG:</span>
-            <select
-              aria-label="PNG export scale"
-              value={exportScale}
-              onChange={(e) => onSelectScale(Number(e.target.value) as 2 | 3 | 4)}
-              className="bg-transparent text-xs font-semibold text-slate-700 outline-none cursor-pointer"
-            >
-              <option value={2}>2x (200 DPI)</option>
-              <option value={3}>3x (300 DPI)</option>
-              <option value={4}>4x (400 DPI)</option>
-            </select>
-          </label>
+          <select
+            aria-label="PNG export scale"
+            value={exportScale}
+            onChange={(e) => onSelectScale(Number(e.target.value) as 2 | 3 | 4)}
+            className="bg-white border border-stone-200 rounded-md px-2 py-1 text-xs font-medium text-stone-700 outline-none cursor-pointer hover:bg-stone-50 tabular-nums"
+          >
+            <option value={2}>2x (200 DPI)</option>
+            <option value={3}>3x (300 DPI)</option>
+            <option value={4}>4x (400 DPI)</option>
+          </select>
         </div>
       </div>
 
@@ -119,6 +120,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
+        onWheel={handleWheel}
         className={`flex-1 relative overflow-hidden flex items-center justify-center select-none ${
           showGrid ? "dot-grid" : "bg-white"
         } ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
@@ -128,7 +130,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
             transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
             transformOrigin: "center center",
           }}
-          className="transition-transform duration-75 ease-out bg-white rounded-2xl shadow-lg border border-slate-200/90 p-6 sm:p-8 w-[88%] max-w-[820px] max-h-[90%] flex items-center justify-center overflow-visible"
+          className="transition-transform duration-75 ease-out bg-white rounded-lg border border-stone-200 shadow-sm p-6 sm:p-8 w-[88%] max-w-[820px] max-h-[90%] flex items-center justify-center overflow-visible"
         >
           {svg ? (
             <div
@@ -136,49 +138,63 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
               dangerouslySetInnerHTML={{ __html: svg }}
             />
           ) : (
-            <div className="text-sm text-slate-400 px-8 py-12">Rendering diagram...</div>
+            <div className="text-sm text-stone-400 px-8 py-12">Rendering diagram...</div>
           )}
         </div>
 
-        {/* Floating Zoom Controls */}
-        <div className="absolute bottom-4 right-4 flex items-center gap-1 bg-white/95 backdrop-blur border border-slate-200 rounded-xl shadow-md p-1 z-10">
+        {/* Bottom-Right Canvas Controls (Excalidraw style) */}
+        <div className="absolute bottom-3.5 right-3.5 flex items-center gap-0.5 bg-[#F7F6F3] border border-stone-200 rounded-lg shadow-sm p-1 z-10">
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(0.4, +(z - 0.15).toFixed(2)))}
-            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-700"
+            className="p-1.5 rounded hover:bg-stone-200/70 text-stone-700"
             title="Zoom out"
           >
-            <ZoomOut className="w-4 h-4" />
+            <ZoomOut className="w-3.5 h-3.5" />
           </button>
-          <span className="text-xs font-mono font-semibold text-slate-600 px-1.5 min-w-[46px] text-center">
-            {Math.round(zoom * 100)}%
-          </span>
-          <button
-            type="button"
-            onClick={() => setZoom((z) => Math.min(2.5, +(z + 0.15).toFixed(2)))}
-            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-700"
-            title="Zoom in"
-          >
-            <ZoomIn className="w-4 h-4" />
-          </button>
-          <div className="w-px h-4 bg-slate-200 mx-0.5" />
           <button
             type="button"
             onClick={resetView}
-            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-700"
-            title="Reset zoom & pan"
+            className="text-xs font-mono font-medium text-stone-700 px-2 py-1 rounded hover:bg-stone-200/70 min-w-[48px] text-center tabular-nums"
+            title="Reset zoom and position"
           >
-            <Maximize2 className="w-4 h-4" />
+            {Math.round(zoom * 100)}%
+          </button>
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.min(2.5, +(z + 0.15).toFixed(2)))}
+            className="p-1.5 rounded hover:bg-stone-200/70 text-stone-700"
+            title="Zoom in"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
+          </button>
+          <div className="w-px h-4 bg-stone-300 mx-0.5" />
+          <button
+            type="button"
+            onClick={resetView}
+            className="p-1.5 rounded hover:bg-stone-200/70 text-stone-700"
+            title="Fit to screen"
+          >
+            <Maximize2 className="w-3.5 h-3.5" />
           </button>
           <button
             type="button"
             onClick={() => setShowGrid((g) => !g)}
-            className={`p-1.5 rounded-lg transition ${
-              showGrid ? "bg-sky-50 text-sky-600" : "hover:bg-slate-100 text-slate-600"
+            className={`p-1.5 rounded transition ${
+              showGrid ? "bg-stone-200 text-stone-900" : "hover:bg-stone-200/70 text-stone-600"
             }`}
-            title="Toggle background grid"
+            title="Toggle dot grid"
           >
-            <Grid className="w-4 h-4" />
+            <Grid className="w-3.5 h-3.5" />
+          </button>
+          <div className="w-px h-4 bg-stone-300 mx-0.5" />
+          <button
+            type="button"
+            onClick={onOpenHelp}
+            className="p-1.5 rounded hover:bg-stone-200/70 text-stone-700"
+            title="Keyboard shortcuts & guide (?)"
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>

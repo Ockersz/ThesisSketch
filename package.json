@@ -2,7 +2,7 @@
   "name": "thesissketch",
   "private": false,
   "version": "1.0.0",
-  "description": "Zero-signup academic and final-year thesis diagram studio with 28+ templates, IEEE print themes, 300-DPI PNG/SVG export, and LaTeX figure generation.",
+  "description": "Browser-based academic and final-year project diagram editor with 28 templates, IEEE print themes, PNG/SVG export, and LaTeX figure snippets.",
   "type": "module",
   "scripts": {
     "dev": "vite",

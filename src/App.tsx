@@ -6,9 +6,13 @@ import { PreviewPane } from "./components/PreviewPane";
 import { TemplateGallery } from "./components/TemplateGallery";
 import { LatexModal } from "./components/LatexModal";
 import { SavedDiagram, SavedDrawer } from "./components/SavedDrawer";
+import { OnboardingTour } from "./components/OnboardingTour";
+import { ShortcutsModal } from "./components/ShortcutsModal";
+import { StarToast } from "./components/StarToast";
 import { DIAGRAM_TEMPLATES, DiagramTemplate } from "./data/templates";
 import { ACADEMIC_THEMES, AcademicTheme, FONT_CHOICES, FontChoice } from "./data/themes";
 import {
+  copyPngToClipboard,
   decodeStateFromHash,
   downloadMmd,
   downloadPng,
@@ -17,6 +21,9 @@ import {
 } from "./utils/exportDiagram";
 
 const STORAGE_SAVED_KEY = "thesissketch_saved_v1";
+const STORAGE_TOUR_KEY = "thesissketch_tour_done_v1";
+const STORAGE_STAR_KEY = "thesissketch_star_prompted_v1";
+
 const DEFAULT_TEMPLATE =
   DIAGRAM_TEMPLATES.find((t) => t.id === "three-tier-web") || DIAGRAM_TEMPLATES[0];
 
@@ -35,17 +42,32 @@ export function App() {
     (initialShared?.themeId as AcademicTheme["id"]) || "academic-blue"
   );
   const [fontId, setFontId] = useState<FontChoice["id"]>(
-    (initialShared?.fontId as FontChoice["id"]) || "inter"
+    (initialShared?.fontId as FontChoice["id"]) || "sans"
   );
   const [exportScale, setExportScale] = useState<2 | 3 | 4>(3);
+
+  const [splitPercent, setSplitPercent] = useState<number>(42);
+  const [resizing, setResizing] = useState<boolean>(false);
 
   const [svg, setSvg] = useState<string>("");
   const [renderError, setRenderError] = useState<string | null>(null);
   const [templatesOpen, setTemplatesOpen] = useState<boolean>(false);
   const [latexOpen, setLatexOpen] = useState<boolean>(false);
   const [savedOpen, setSavedOpen] = useState<boolean>(false);
+  const [helpOpen, setHelpOpen] = useState<boolean>(false);
   const [shareCopied, setShareCopied] = useState<boolean>(false);
+  const [pngCopied, setPngCopied] = useState<boolean>(false);
   const [justSaved, setJustSaved] = useState<boolean>(false);
+
+  const [tourOpen, setTourOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(STORAGE_TOUR_KEY) !== "1";
+    } catch {
+      return false;
+    }
+  });
+
+  const [starToastOpen, setStarToastOpen] = useState<boolean>(false);
 
   const [savedItems, setSavedItems] = useState<SavedDiagram[]>(() => {
     try {
@@ -57,6 +79,7 @@ export function App() {
   });
 
   const renderSeq = useRef(0);
+  const mainRef = useRef<HTMLElement>(null);
 
   const selectedTheme = useMemo(
     () => ACADEMIC_THEMES.find((t) => t.id === themeId) || ACADEMIC_THEMES[0],
@@ -73,6 +96,25 @@ export function App() {
       localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(next));
     } catch {
       // ignore storage quota errors
+    }
+  }, []);
+
+  const maybeShowStarToast = useCallback(() => {
+    try {
+      if (localStorage.getItem(STORAGE_STAR_KEY) === "1") return;
+      localStorage.setItem(STORAGE_STAR_KEY, "1");
+      setStarToastOpen(true);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const closeTour = useCallback(() => {
+    setTourOpen(false);
+    try {
+      localStorage.setItem(STORAGE_TOUR_KEY, "1");
+    } catch {
+      // ignore storage errors
     }
   }, []);
 
@@ -114,6 +156,76 @@ export function App() {
     };
   }, [code, selectedTheme, selectedFont]);
 
+  // Draggable split pane handlers
+  useEffect(() => {
+    if (!resizing) return;
+
+    const onMove = (e: MouseEvent) => {
+      if (!mainRef.current) return;
+      const rect = mainRef.current.getBoundingClientRect();
+      const rawPct = ((e.clientX - rect.left) / rect.width) * 100;
+      setSplitPercent(Math.min(68, Math.max(24, rawPct)));
+    };
+    const onUp = () => setResizing(false);
+
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+  }, [resizing]);
+
+  const handleSaveLocal = useCallback(() => {
+    const entry: SavedDiagram = {
+      id: `${Date.now()}`,
+      title: title.trim() || "Untitled diagram",
+      caption,
+      themeId,
+      fontId,
+      code,
+      updatedAt: new Date().toISOString(),
+    };
+    const filtered = savedItems.filter((item) => item.title !== entry.title);
+    persistSaved([entry, ...filtered].slice(0, 30));
+    setJustSaved(true);
+    setTimeout(() => setJustSaved(false), 1600);
+  }, [title, caption, themeId, fontId, code, savedItems, persistSaved]);
+
+  const handleCopyPng = useCallback(async () => {
+    if (!svg) return;
+    await copyPngToClipboard(svg, title, exportScale, "white");
+    setPngCopied(true);
+    setTimeout(() => setPngCopied(false), 1800);
+    maybeShowStarToast();
+  }, [svg, title, exportScale, maybeShowStarToast]);
+
+  // Global keyboard shortcuts
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const mod = e.ctrlKey || e.metaKey;
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target?.tagName === "TEXTAREA" || target?.tagName === "INPUT";
+
+      if (mod && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setTemplatesOpen((prev) => !prev);
+      } else if (mod && e.shiftKey && e.key.toLowerCase() === "c") {
+        e.preventDefault();
+        void handleCopyPng();
+      } else if (mod && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        handleSaveLocal();
+      } else if (!isTyping && e.key === "?") {
+        e.preventDefault();
+        setHelpOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleCopyPng, handleSaveLocal]);
+
   const handleSelectTemplate = (tpl: DiagramTemplate) => {
     setActiveTemplateId(tpl.id);
     setTitle(tpl.title);
@@ -129,22 +241,6 @@ export function App() {
     setCode(current.code);
   };
 
-  const handleSaveLocal = () => {
-    const entry: SavedDiagram = {
-      id: `${Date.now()}`,
-      title: title.trim() || "Untitled Thesis Diagram",
-      caption,
-      themeId,
-      fontId,
-      code,
-      updatedAt: new Date().toISOString(),
-    };
-    const filtered = savedItems.filter((item) => item.title !== entry.title);
-    persistSaved([entry, ...filtered].slice(0, 30));
-    setJustSaved(true);
-    setTimeout(() => setJustSaved(false), 1600);
-  };
-
   const handleShareLink = async () => {
     const hash = encodeStateToHash({ title, caption, themeId, fontId, code });
     const url = `${window.location.origin}${window.location.pathname}${hash}`;
@@ -155,7 +251,7 @@ export function App() {
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-slate-50">
+    <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#F7F6F3]">
       <Header
         title={title}
         onTitleChange={setTitle}
@@ -166,21 +262,41 @@ export function App() {
         onOpenLatex={() => setLatexOpen(true)}
         onShareLink={handleShareLink}
         shareCopied={shareCopied}
+        onCopyPng={() => void handleCopyPng()}
+        pngCopied={pngCopied}
         onExportPngWhite={() => {
-          if (svg) void downloadPng(svg, title, exportScale, "white");
+          if (svg) {
+            void downloadPng(svg, title, exportScale, "white");
+            maybeShowStarToast();
+          }
         }}
         onExportPngTransparent={() => {
-          if (svg) void downloadPng(svg, title, exportScale, "transparent");
+          if (svg) {
+            void downloadPng(svg, title, exportScale, "transparent");
+            maybeShowStarToast();
+          }
         }}
         onExportSvg={() => {
-          if (svg) downloadSvg(svg, title);
+          if (svg) {
+            downloadSvg(svg, title);
+            maybeShowStarToast();
+          }
         }}
         onExportMmd={() => downloadMmd(code, title)}
         exportScale={exportScale}
       />
 
-      <main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
-        <div className="lg:col-span-5 h-64 lg:h-full min-h-0">
+      <main
+        ref={mainRef}
+        className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden"
+      >
+        <div
+          style={{ width: undefined }}
+          className="h-64 lg:h-full min-h-0 shrink-0 lg:[width:var(--split-left)] border-b lg:border-b-0 border-stone-200"
+          ref={(el) => {
+            if (el) el.style.setProperty("--split-left", `${splitPercent}%`);
+          }}
+        >
           <EditorPane
             code={code}
             onChange={setCode}
@@ -190,7 +306,24 @@ export function App() {
             justSaved={justSaved}
           />
         </div>
-        <div className="lg:col-span-7 flex-1 lg:h-full min-h-0">
+
+        {/* Draggable Split Divider */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          title="Drag to resize, double-click to reset"
+          onMouseDown={() => setResizing(true)}
+          onDoubleClick={() => setSplitPercent(42)}
+          className="hidden lg:flex w-2 -mx-1 z-20 cursor-col-resize items-center justify-center group shrink-0"
+        >
+          <div
+            className={`w-px h-full transition-colors ${
+              resizing ? "bg-stone-900" : "bg-stone-200 group-hover:bg-stone-400"
+            }`}
+          />
+        </div>
+
+        <div className="flex-1 min-w-0 min-h-0 h-full">
           <PreviewPane
             svg={svg}
             selectedTheme={selectedTheme}
@@ -199,6 +332,7 @@ export function App() {
             onSelectFont={setFontId}
             exportScale={exportScale}
             onSelectScale={setExportScale}
+            onOpenHelp={() => setHelpOpen(true)}
           />
         </div>
       </main>
@@ -216,6 +350,7 @@ export function App() {
         title={title}
         caption={caption}
         onCaptionChange={setCaption}
+        onCopiedSnippet={maybeShowStarToast}
       />
 
       <SavedDrawer
@@ -227,7 +362,7 @@ export function App() {
           setTitle(item.title);
           setCaption(item.caption);
           setThemeId((item.themeId as AcademicTheme["id"]) || "academic-blue");
-          setFontId((item.fontId as FontChoice["id"]) || "inter");
+          setFontId((item.fontId as FontChoice["id"]) || "sans");
           setCode(item.code);
         }}
         onDelete={(id) => persistSaved(savedItems.filter((item) => item.id !== id))}
@@ -237,6 +372,16 @@ export function App() {
           setCode(importedCode);
         }}
       />
+
+      <ShortcutsModal
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        onReplayTour={() => setTourOpen(true)}
+      />
+
+      <OnboardingTour open={tourOpen} onClose={closeTour} />
+
+      <StarToast open={starToastOpen} onDismiss={() => setStarToastOpen(false)} />
     </div>
   );
 }

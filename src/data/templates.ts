@@ -24,16 +24,14 @@ export const TEMPLATE_CATEGORIES: TemplateCategory[] = [
 ];
 
 export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
-  // =========================================================================
   // 1. Proposal & Planning (5)
-  // =========================================================================
   {
     id: "research-methodology",
     title: "Research Methodology Flowchart",
     category: "Proposal & Planning",
     diagramType: "Flowchart",
-    description: "End-to-end research pipeline from problem formulation to thesis evaluation.",
-    defaultCaption: "Proposed end-to-end research methodology and validation workflow.",
+    description: "Research workflow from problem definition through system build and evaluation.",
+    defaultCaption: "Proposed research methodology and validation workflow.",
     code: `flowchart TD
   A["1. Problem Identification & Research Questions"] --> B["2. Systematic Literature Review"]
   B --> C["3. Gap Analysis & Hypothesis"]
@@ -70,9 +68,9 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
     category: "Proposal & Planning",
     diagramType: "Gantt",
     description: "Two-semester project schedule covering proposal, literature review, build, testing, and viva.",
-    defaultCaption: "Project execution schedule across 24 weeks from proposal to final defense.",
+    defaultCaption: "Project schedule across 24 weeks from proposal to final defense.",
     code: `gantt
-  title Final-Year Project Execution Schedule
+  title Final-Year Project Schedule
   dateFormat  YYYY-MM-DD
   section Phase 1: Research
     Topic Selection & Proposal       :done,    p1, 2026-01-05, 14d
@@ -92,7 +90,7 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
     title: "Conceptual Research Framework",
     category: "Proposal & Planning",
     diagramType: "Flowchart",
-    description: "Independent, mediating, and dependent variables for quantitative/mixed-method theses.",
+    description: "Independent, mediating, and dependent variables for quantitative or mixed-method theses.",
     defaultCaption: "Conceptual framework mapping independent variables to measured system outcomes.",
     code: `flowchart LR
   subgraph IV["Independent Variables"]
@@ -122,7 +120,7 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
     title: "Iterative Agile FYP Workflow",
     category: "Proposal & Planning",
     diagramType: "Flowchart",
-    description: "Sprint-based software engineering methodology for Chapter 3 justification.",
+    description: "Sprint-based software development cycle for methodology justification.",
     defaultCaption: "Iterative Agile sprint lifecycle adopted during system development.",
     code: `flowchart LR
   BL["Product Backlog"] --> SP["Sprint Planning"]
@@ -133,15 +131,13 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
   TEST -->|"Release Candidate"| REL["Production / Evaluation Build"]`,
   },
 
-  // =========================================================================
   // 2. System Architecture (7)
-  // =========================================================================
   {
     id: "three-tier-web",
     title: "3-Tier Web Application Architecture",
     category: "System Architecture",
     diagramType: "Flowchart",
-    description: "Clean separation of Presentation (React), Application API, and Persistence layers.",
+    description: "Separation of Presentation (React), Application API, and Data Persistence layers.",
     defaultCaption: "Three-tier web application architecture showing client, API, and database layers.",
     code: `flowchart LR
   subgraph Client["Presentation Tier"]
@@ -171,7 +167,7 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
     title: "Microservices & API Gateway",
     category: "System Architecture",
     diagramType: "Flowchart",
-    description: "API Gateway routing to independent domain microservices with database-per-service.",
+    description: "API Gateway routing to independent domain services with isolated databases.",
     defaultCaption: "Microservices architecture with centralized API Gateway and isolated data stores.",
     code: `flowchart TB
   CLIENT["Web / Mobile Clients"] --> GW["API Gateway (Rate Limit + JWT Verify)"]
@@ -189,8 +185,8 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
     title: "IoT Edge-to-Cloud Architecture (ESP32)",
     category: "System Architecture",
     diagramType: "Flowchart",
-    description: "Sensor node -> ESP32 microcontroller -> MQTT/HTTP -> Cloud API -> Live Dashboard.",
-    defaultCaption: "End-to-end IoT telemetry and alert pipeline from edge sensors to web dashboard.",
+    description: "Sensor node, ESP32 microcontroller, MQTT/HTTP broker, Cloud API, and dashboard.",
+    defaultCaption: "IoT telemetry and alert pipeline from edge sensors to web dashboard.",
     code: `flowchart LR
   subgraph Edge["Hardware Edge Node"]
     SEN["Sensors (DHT22 / PIR / RFID)"] --> MCU["ESP32 Microcontroller"]
@@ -218,7 +214,7 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
     title: "Clean / Hexagonal Architecture",
     category: "System Architecture",
     diagramType: "Flowchart",
-    description: "Domain-centric ports and adapters isolating business rules from frameworks.",
+    description: "Ports and adapters isolating domain rules from web and database frameworks.",
     defaultCaption: "Hexagonal (Ports and Adapters) architecture isolating core domain logic.",
     code: `flowchart LR
   subgraph Inbound["Driving Adapters"]
@@ -246,8 +242,8 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
     title: "Cloud Deployment Topology (AWS)",
     category: "System Architecture",
     diagramType: "Flowchart",
-    description: "CDN, Load Balancer, containerized backend services, managed RDS, and S3 storage.",
-    defaultCaption: "Production cloud deployment topology with load balancing and managed persistence.",
+    description: "CDN, load balancer, containerized API instances, managed RDS, and S3 storage.",
+    defaultCaption: "Cloud deployment topology with load balancing and managed persistence.",
     code: `flowchart TB
   USER["End Users"] --> CDN["CloudFront CDN + Static Assets (S3)"]
   USER --> ALB["Application Load Balancer (HTTPS)"]
@@ -279,7 +275,7 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
     category: "System Architecture",
     diagramType: "Flowchart",
     description: "Bidirectional WebSocket gateway with Redis pub/sub fan-out across server nodes.",
-    defaultCaption: "Scalable WebSocket architecture using Redis Pub/Sub for multi-instance broadcast.",
+    defaultCaption: "WebSocket architecture using Redis Pub/Sub for multi-instance broadcast.",
     code: `flowchart LR
   U1["Client A"] <-->|"WS"| N1["Node Server 1"]
   U2["Client B"] <-->|"WS"| N2["Node Server 2"]
@@ -289,9 +285,7 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
   N2 --> DB`,
   },
 
-  // =========================================================================
   // 3. AI & Machine Learning (5)
-  // =========================================================================
   {
     id: "rag-llm-pipeline",
     title: "RAG & LLM Agent Pipeline",
@@ -320,7 +314,7 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
     title: "ML Training & Evaluation Pipeline",
     category: "AI & Machine Learning",
     diagramType: "Flowchart",
-    description: "Raw dataset preprocessing, stratified split, cross-validation, and model registry.",
+    description: "Dataset preprocessing, train/val/test split, cross-validation, and model registry.",
     defaultCaption: "Supervised machine learning training, cross-validation, and evaluation workflow.",
     code: `flowchart LR
   RAW["Raw Dataset"] --> CLEAN["Cleaning & Imputation"]
@@ -351,7 +345,7 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
     title: "Federated Learning Architecture",
     category: "AI & Machine Learning",
     diagramType: "Flowchart",
-    description: "Privacy-preserving local client training with central FedAvg weight aggregation.",
+    description: "Local client training with central FedAvg weight aggregation without sharing raw data.",
     defaultCaption: "Federated learning cycle aggregating local model updates without sharing raw data.",
     code: `flowchart TB
   AGG["Central Aggregation Server (FedAvg)"] -->|"Global Weights W(t)"| C1["Client Node 1 (Local Data)"]
@@ -376,12 +370,10 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
   FC --> LAB["Label (Positive / Neutral / Negative)"]`,
   },
 
-  // =========================================================================
   // 4. UML & Database (8)
-  // =========================================================================
   {
     id: "erd-lms",
-    title: "ER Diagram — E-Learning / LMS",
+    title: "ER Diagram: E-Learning / LMS",
     category: "UML & Database",
     diagramType: "ER Diagram",
     description: "Normalized relational schema for users, courses, enrollments, and submissions.",
@@ -427,7 +419,7 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
   },
   {
     id: "erd-ecommerce",
-    title: "ER Diagram — E-Commerce Orders",
+    title: "ER Diagram: E-Commerce Orders",
     category: "UML & Database",
     diagramType: "ER Diagram",
     description: "Customer, order, line-item, product, and payment relational database schema.",
@@ -472,7 +464,7 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
   },
   {
     id: "sequence-jwt-auth",
-    title: "Sequence Diagram — JWT Authentication",
+    title: "Sequence Diagram: JWT Authentication",
     category: "UML & Database",
     diagramType: "Sequence",
     description: "Login request, bcrypt verification, JWT access/refresh tokens, and protected call.",
@@ -499,7 +491,7 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
   },
   {
     id: "sequence-checkout",
-    title: "Sequence Diagram — Payment Checkout",
+    title: "Sequence Diagram: Payment Checkout",
     category: "UML & Database",
     diagramType: "Sequence",
     description: "Order creation, payment gateway webhook confirmation, and inventory deduction.",
@@ -524,7 +516,7 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
   },
   {
     id: "class-domain-model",
-    title: "UML Class Diagram — Domain Model",
+    title: "UML Class Diagram: Domain Model",
     category: "UML & Database",
     diagramType: "Class",
     description: "Object-oriented class hierarchy with inheritance, composition, and methods.",
@@ -557,7 +549,7 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
   },
   {
     id: "state-order-lifecycle",
-    title: "UML State Machine — Request Lifecycle",
+    title: "UML State Machine: Request Lifecycle",
     category: "UML & Database",
     diagramType: "State",
     description: "Finite state transitions with guard conditions from draft to completion.",
@@ -575,7 +567,7 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
   },
   {
     id: "activity-user-journey",
-    title: "Activity Diagram — User Workflow",
+    title: "Activity Diagram: User Workflow",
     category: "UML & Database",
     diagramType: "Flowchart",
     description: "Decision branches, validation loops, and completion path for Chapter 3.",
@@ -606,15 +598,13 @@ export const DIAGRAM_TEMPLATES: DiagramTemplate[] = [
   ADMIN --> UC6["Audit Logs & System Config"]`,
   },
 
-  // =========================================================================
   // 5. Testing & Evaluation (3)
-  // =========================================================================
   {
     id: "cicd-testing-pipeline",
     title: "CI/CD & Automated Testing Pipeline",
     category: "Testing & Evaluation",
     diagramType: "Flowchart",
-    description: "Git push -> Lint -> Unit/Integration Tests -> Docker Build -> Staging & Production.",
+    description: "Git push, lint, unit/integration tests, container build, staging, and production.",
     defaultCaption: "Continuous Integration and Continuous Deployment (CI/CD) verification pipeline.",
     code: `flowchart LR
   PUSH["Git Push / Pull Request"] --> LINT["ESLint & TypeScript Check"]

@@ -1,10 +1,8 @@
 export interface AcademicTheme {
   id: "academic-blue" | "ieee-print" | "modern-slate" | "viva-slides";
   name: string;
-  badge: string;
   description: string;
-  swatch: string[];
-  canvasBg: string;
+  swatch: string;
   mermaidTheme: "base" | "neutral" | "default";
   themeVariables: Record<string, string>;
 }
@@ -13,10 +11,8 @@ export const ACADEMIC_THEMES: AcademicTheme[] = [
   {
     id: "academic-blue",
     name: "Academic Blue",
-    badge: "Default",
-    description: "Clean navy and sky-blue palette tailored for digital dissertations and reports.",
-    swatch: ["#1e3a8a", "#dbeafe", "#eff6ff"],
-    canvasBg: "#ffffff",
+    description: "Navy and light blue palette for digital reports and PDFs.",
+    swatch: "#1d4ed8",
     mermaidTheme: "base",
     themeVariables: {
       primaryColor: "#eff6ff",
@@ -39,10 +35,8 @@ export const ACADEMIC_THEMES: AcademicTheme[] = [
   {
     id: "ieee-print",
     name: "IEEE Print",
-    badge: "Monochrome",
-    description: "High-contrast black & white styling ideal for bound theses and IEEE/Springer PDFs.",
-    swatch: ["#000000", "#e5e7eb", "#ffffff"],
-    canvasBg: "#ffffff",
+    description: "Black and white monochrome theme for bound theses and printed papers.",
+    swatch: "#18181b",
     mermaidTheme: "base",
     themeVariables: {
       primaryColor: "#ffffff",
@@ -64,11 +58,9 @@ export const ACADEMIC_THEMES: AcademicTheme[] = [
   },
   {
     id: "modern-slate",
-    name: "Modern Slate",
-    badge: "Teal & Slate",
-    description: "Crisp emerald-teal and slate contrast suited for technical portfolios and READMEs.",
-    swatch: ["#0f172a", "#0d9488", "#f0fdfa"],
-    canvasBg: "#ffffff",
+    name: "Teal & Slate",
+    description: "Teal and slate contrast for technical documentation and READMEs.",
+    swatch: "#0d9488",
     mermaidTheme: "base",
     themeVariables: {
       primaryColor: "#f0fdfa",
@@ -91,10 +83,8 @@ export const ACADEMIC_THEMES: AcademicTheme[] = [
   {
     id: "viva-slides",
     name: "Viva Slides",
-    badge: "Presentation",
-    description: "Warm indigo & violet tones designed to stay legible on lecture-hall projectors.",
-    swatch: ["#4338ca", "#ede9fe", "#faf5ff"],
-    canvasBg: "#ffffff",
+    description: "Higher-contrast indigo palette readable on lecture hall projectors.",
+    swatch: "#4f46e5",
     mermaidTheme: "base",
     themeVariables: {
       primaryColor: "#eef2ff",
@@ -117,13 +107,13 @@ export const ACADEMIC_THEMES: AcademicTheme[] = [
 ];
 
 export type FontChoice = {
-  id: "inter" | "times" | "mono";
+  id: "sans" | "times" | "mono";
   label: string;
   cssFamily: string;
 };
 
 export const FONT_CHOICES: FontChoice[] = [
-  { id: "inter", label: "Sans (Inter)", cssFamily: "Inter, Arial, sans-serif" },
+  { id: "sans", label: "Sans (System UI)", cssFamily: "system-ui, -apple-system, sans-serif" },
   { id: "times", label: "Serif (Times)", cssFamily: "'Times New Roman', Georgia, serif" },
   { id: "mono", label: "Mono (Code)", cssFamily: "'JetBrains Mono', Consolas, monospace" },
 ];
