@@ -54,6 +54,7 @@ interface AutosaveDraft {
   themeId?: AcademicTheme["id"];
   fontId?: FontChoice["id"];
   layoutEngine?: LayoutEngine;
+  look?: DiagramLook;
   legend?: LegendConfig;
 }
 
@@ -75,6 +76,7 @@ mermaid.registerIconPacks([
 mermaid.registerLayoutLoaders(elkLayouts);
 
 export type LayoutEngine = "dagre" | "elk";
+export type DiagramLook = "classic" | "handDrawn";
 
 const DEFAULT_TEMPLATE =
   DIAGRAM_TEMPLATES.find((t) => t.id === "three-tier-web") || DIAGRAM_TEMPLATES[0];
@@ -107,6 +109,9 @@ export function App() {
   const [exportScale, setExportScale] = useState<2 | 3 | 4>(3);
   const [layoutEngine, setLayoutEngine] = useState<LayoutEngine>(
     initialAutosave?.layoutEngine || "dagre"
+  );
+  const [diagramLook, setDiagramLook] = useState<DiagramLook>(
+    initialShared?.look || initialAutosave?.look || "classic"
   );
   const [legend, setLegend] = useState<LegendConfig>(
     initialShared?.legend || initialAutosave?.legend || DEFAULT_LEGEND
@@ -207,6 +212,8 @@ export function App() {
           suppressErrorRendering: true,
           htmlLabels: false,
           layout: layoutEngine,
+          look: diagramLook,
+          handDrawnSeed: 1,
           elk: {
             mergeEdges: false,
             nodePlacementStrategy: "NETWORK_SIMPLEX",
@@ -271,7 +278,7 @@ export function App() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [code, selectedTheme, selectedFont, layoutEngine]);
+  }, [code, selectedTheme, selectedFont, layoutEngine, diagramLook]);
 
   // Draggable split pane handlers
   useEffect(() => {
@@ -395,7 +402,15 @@ export function App() {
   };
 
   const handleShareLink = async () => {
-    const hash = encodeStateToHash({ title, caption, themeId, fontId, code, legend });
+    const hash = encodeStateToHash({
+      title,
+      caption,
+      themeId,
+      fontId,
+      look: diagramLook,
+      code,
+      legend,
+    });
     const url = `${window.location.origin}${window.location.pathname}${hash}`;
     window.history.replaceState(null, "", hash);
     await navigator.clipboard.writeText(url);
@@ -409,14 +424,23 @@ export function App() {
       try {
         localStorage.setItem(
           STORAGE_AUTOSAVE_KEY,
-          JSON.stringify({ title, caption, code, themeId, fontId, layoutEngine, legend })
+          JSON.stringify({
+            title,
+            caption,
+            code,
+            themeId,
+            fontId,
+            layoutEngine,
+            look: diagramLook,
+            legend,
+          })
         );
       } catch {
         // ignore storage quota errors
       }
     }, 300);
     return () => clearTimeout(timer);
-  }, [title, caption, code, themeId, fontId, layoutEngine, legend]);
+  }, [title, caption, code, themeId, fontId, layoutEngine, diagramLook, legend]);
 
   // Recover cleanly from stale-deploy Vite preload errors
   useEffect(() => {
@@ -535,6 +559,8 @@ export function App() {
             onSelectScale={setExportScale}
             layoutEngine={layoutEngine}
             onSelectLayout={setLayoutEngine}
+            diagramLook={diagramLook}
+            onSelectLook={setDiagramLook}
             legendEnabled={legend.enabled}
             legendCount={legend.items.length}
             onOpenLegend={() => setLegendOpen(true)}
@@ -621,6 +647,8 @@ export function App() {
         onSelectScale={setExportScale}
         layoutEngine={layoutEngine}
         onSelectLayout={setLayoutEngine}
+        diagramLook={diagramLook}
+        onSelectLook={setDiagramLook}
         legendEnabled={legend.enabled}
         legendCount={legend.items.length}
         onOpenLegend={() => setLegendOpen(true)}

@@ -16,7 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { ACADEMIC_THEMES, AcademicTheme, FONT_CHOICES, FontChoice } from "../data/themes";
-import type { LayoutEngine } from "../App";
+import type { DiagramLook, LayoutEngine } from "../App";
 
 export type MobileTab = "preview" | "code";
 
@@ -112,6 +112,8 @@ interface MobileStyleSheetProps {
   onSelectScale: (scale: 2 | 3 | 4) => void;
   layoutEngine: LayoutEngine;
   onSelectLayout: (layout: LayoutEngine) => void;
+  diagramLook: DiagramLook;
+  onSelectLook: (look: DiagramLook) => void;
   legendEnabled: boolean;
   legendCount: number;
   onOpenLegend: () => void;
@@ -128,6 +130,8 @@ export const MobileStyleSheet: React.FC<MobileStyleSheetProps> = ({
   onSelectScale,
   layoutEngine,
   onSelectLayout,
+  diagramLook,
+  onSelectLook,
   legendEnabled,
   legendCount,
   onOpenLegend,
@@ -209,6 +213,35 @@ export const MobileStyleSheet: React.FC<MobileStyleSheetProps> = ({
                 }`}
               >
                 Complex (ELK)
+              </button>
+            </div>
+          </div>
+
+          {/* Drawing Style */}
+          <div>
+            <div className="text-xs font-medium text-stone-500 mb-2">Drawing style</div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => onSelectLook("classic")}
+                className={`py-2.5 px-3 rounded-lg border text-xs font-medium transition ${
+                  diagramLook === "classic"
+                    ? "bg-stone-900 text-white border-stone-900"
+                    : "bg-[#FAF9F7] text-stone-700 border-stone-200"
+                }`}
+              >
+                Classic
+              </button>
+              <button
+                type="button"
+                onClick={() => onSelectLook("handDrawn")}
+                className={`py-2.5 px-3 rounded-lg border text-xs font-medium transition ${
+                  diagramLook === "handDrawn"
+                    ? "bg-stone-900 text-white border-stone-900"
+                    : "bg-[#FAF9F7] text-stone-700 border-stone-200"
+                }`}
+              >
+                Hand-drawn
               </button>
             </div>
           </div>
