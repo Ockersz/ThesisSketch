@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Expand, Grid, HelpCircle, ListChecks, Maximize2, Minimize2, ZoomIn, ZoomOut } from "lucide-react";
+import { Expand, Grid, HelpCircle, ListChecks, Maximize2, Minimize2, PenTool, ZoomIn, ZoomOut } from "lucide-react";
 import { ACADEMIC_THEMES, AcademicTheme, FONT_CHOICES, FontChoice } from "../data/themes";
-import type { LayoutEngine } from "../App";
+import type { DiagramLook, LayoutEngine } from "../App";
 
 interface PreviewPaneProps {
   svg: string;
@@ -13,6 +13,8 @@ interface PreviewPaneProps {
   onSelectScale: (scale: 2 | 3 | 4) => void;
   layoutEngine: LayoutEngine;
   onSelectLayout: (layout: LayoutEngine) => void;
+  diagramLook: DiagramLook;
+  onSelectLook: (look: DiagramLook) => void;
   legendEnabled: boolean;
   legendCount: number;
   onOpenLegend: () => void;
@@ -29,6 +31,8 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
   onSelectScale,
   layoutEngine,
   onSelectLayout,
+  diagramLook,
+  onSelectLook,
   legendEnabled,
   legendCount,
   onOpenLegend,
@@ -200,6 +204,21 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
                 {legendCount}
               </span>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectLook(diagramLook === "handDrawn" ? "classic" : "handDrawn")}
+            aria-pressed={diagramLook === "handDrawn"}
+            title="Toggle hand-drawn sketch look"
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition ${
+              diagramLook === "handDrawn"
+                ? "bg-stone-900 text-white border-stone-900"
+                : "bg-white hover:bg-stone-100 text-stone-700 border-stone-200"
+            }`}
+          >
+            <PenTool className="w-3.5 h-3.5" />
+            <span>Sketch</span>
           </button>
 
           <select

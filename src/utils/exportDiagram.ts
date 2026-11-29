@@ -221,6 +221,7 @@ export interface ShareableDiagramState {
   caption: string;
   themeId: string;
   fontId: string;
+  look?: "classic" | "handDrawn";
   code: string;
   legend?: LegendConfig;
 }
@@ -254,6 +255,7 @@ export function decodeStateFromHash(hash: string): ShareableDiagramState | null 
         caption: parsed.caption || "",
         themeId: parsed.themeId || "academic-blue",
         fontId: parsed.fontId || "sans",
+        look: parsed.look === "handDrawn" ? "handDrawn" : "classic",
         code: parsed.code,
         legend: parsed.legend,
       };
